@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPH-Pro — Sistem Penjana RPH KSSR & KP2027</title>
+  <meta name="description" content="Portal Penjana RPH Automatik (Mod Online & Offline) untuk Guru KSSR & KP2027" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RPH-Pro" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .rph-table th, .rph-table td { border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top; }
+    .rph-table th { background-color: #f1f5f9; font-weight: 600; text-align: left; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .rph-card { box-shadow: none !important; border: 1px solid #94a3b8 !important; page-break-after: always; break-after: page; margin-bottom: 0 !important; }
+      .rph-card:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- UPDATE BANNER PWA -->
+  <div id="pwaUpdateBanner" class="hidden no-print bg-indigo-700 text-white text-xs sm:text-sm px-4 py-2 flex items-center justify-between gap-3">
+    <span>✨ Versi baharu RPH-Pro tersedia. Muat semula untuk mendapatkan kemas kini terkini.</span>
+    <button onclick="window.location.reload()" class="bg-white text-indigo-800 font-semibold px-3 py-1 rounded-md hover:bg-indigo-50">Muat Semula</button>
+  </div>
+
+  <!-- HEADER -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo Kertas & Kaca Mata -->
+        <div class="w-11 h-11 rounded-xl shadow-sm overflow-hidden shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full">
+            <defs>
+              <linearGradient id="hdrBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1e3a8a"/>
+                <stop offset="100%" stop-color="#2563eb"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="110" fill="url(#hdrBg)"/>
+            <path d="M148 92h156l68 68v252a24 24 0 0 1-24 24H148a24 24 0 0 1-24-24V116a24 24 0 0 1 24-24z" fill="#ffffff"/>
+            <path d="M304 92v52a16 16 0 0 0 16 16h52z" fill="#bfdbfe"/>
+            <rect x="164" y="160" width="110" height="16" rx="8" fill="#cbd5e1"/>
+            <rect x="164" y="196" width="168" height="16" rx="8" fill="#cbd5e1"/>
+            <rect x="164" y="232" width="140" height="16" rx="8" fill="#cbd5e1"/>
+            <g stroke="#0f172a" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="196" cy="332" r="52" fill="#e0f2fe" fill-opacity="0.9"/>
+              <circle cx="316" cy="332" r="52" fill="#e0f2fe" fill-opacity="0.9"/>
+              <path d="M248 332c6-10 14-10 20 0"/>
+              <path d="M144 328l-22-8"/>
+              <path d="M368 328l22-8"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">RPH-Pro</h1>
+            <span id="networkBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🟢 Online</span>
+          </div>
+          <p class="text-xs text-slate-500">Sistem Penjana RPH KSSR & KP2027 • Mod Online & Offline</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnInstallPwa" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">📲 Pasang App</button>
+        <button id="btnShareApp" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition">🔗 Kongsi</button>
+        <button id="btnFullBackup" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">💾 Sandaran Penuh</button>
+        <button id="btnFullRestore" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 shadow-sm transition">♻️ Pulihkan</button>
+        <input type="file" id="inputFullRestore" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- TOAST / STATUS GLOBAL -->
+    <div id="globalToast" class="hidden no-print rounded-xl border px-4 py-3 text-sm font-medium shadow-sm"></div>
+
+    <!-- KAD 1: MOD ENJIN & TETAPAN AI -->
+    <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">1. Mod Enjin Penjanaan</h2>
+          <p class="text-xs text-slate-500">Pilih Mod Offline selepas RPT diindeks sekali setahun, atau Mod AI untuk penjanaan mendalam.</p>
+        </div>
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="modeOfflineBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">🛡️ Mod Tanpa API Key (Offline)</button>
+          <button id="modeAiBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">✨ Mod AI (Gemini API)</button>
+        </div>
+      </div>
+
+      <div id="aiConfigPanel" class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+        <div class="md:col-span-7">
+          <div class="flex items-center justify-between mb-1">
+            <label for="apiKey" class="text-xs font-semibold text-slate-700">Google Gemini API Key (Disimpan Automatik):</label>
+            <div class="flex gap-3 text-xs font-semibold">
+              <button type="button" id="toggleKeyBtn" class="text-blue-600 hover:underline">Tunjuk</button>
+              <button type="button" id="clearKeyBtn" class="text-rose-600 hover:underline">Padam Key</button>
+            </div>
+          </div>
+          <input type="password" id="apiKey" placeholder="Masukkan Gemini API Key anda (AIza...)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="md:col-span-5">
+          <label for="geminiModel" class="block text-xs font-semibold text-slate-700 mb-1">Model Gemini:</label>
+          <select id="geminiModel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Disyorkan)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="custom">Model Tersuai (Taip sendiri...)</option>
+          </select>
+          <input type="text" id="customModelInput" placeholder="cth: gemini-3.5-flash-lite" class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+    </section>
+
+    <!-- KAD 2: PUSTAKA FAIL RPT -->
+    <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">2. Pustaka Fail RPT (Disimpan Kekal Dalam Pelayar)</h2>
+          <p class="text-xs text-slate-500">Muat naik RPT (.pdf / .docx) sekali sahaja, kemudian klik <b>📋 Indeks RPT</b> untuk kegunaan Offline sepanjang tahun.</p>
+        </div>
+        <div>
+          <label for="rptFileInput" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">
+            ➕ Muat Naik Fail RPT (.pdf / .docx)
+          </label>
+          <input type="file" id="rptFileInput" accept=".pdf,.docx" multiple class="hidden" />
+          <input type="file" id="rptReplaceInput" accept=".pdf,.docx" class="hidden" />
+        </div>
+      </div>
+
+      <div id="rptLibraryList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="col-span-full text-center py-6 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">
+          Belum ada fail RPT dimuat naik. Klik butang di atas untuk menambah RPT.
+        </div>
+      </div>
+    </section>
+
+    <!-- KAD 3: JADUAL WAKTU & PENJANAAN RPH 1-KLIK -->
+    <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">3. Jadual Waktu &amp; Penjanaan RPH 1-Klik</h2>
+          <p class="text-xs text-slate-500">Pilih Tarikh PdP — portal mengesan Hari &amp; Minggu RPT secara automatik daripada Indeks RPT.</p>
+        </div>
+        <button id="btnOpenTimetableModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+          🗓️ Urus Jadual Waktu Peribadi
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div>
+          <label for="tarikhPdp" class="block text-xs font-semibold text-slate-700 mb-1">Tarikh PdP:</label>
+          <input type="date" id="tarikhPdp" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white" />
+          <p id="tarikhAutoInfo" class="text-[11px] text-blue-700 font-medium mt-1"></p>
+        </div>
+        <div>
+          <label for="mingguSelect" class="block text-xs font-semibold text-slate-700 mb-1">Minggu Persekolahan:</label>
+          <select id="mingguSelect" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label for="namaGuru" class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru:</label>
+          <input type="text" id="namaGuru" placeholder="Cth: Pn. Alyvian Thomas" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white" />
+        </div>
+        <div>
+          <label for="namaSekolah" class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah:</label>
+          <input type="text" id="namaSekolah" placeholder="Cth: SK Koromoko" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white" />
+        </div>
+      </div>
+
+      <!-- Senarai Slot Hari Ini -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 id="dailyScheduleTitle" class="text-xs font-bold text-slate-700 uppercase">Slot PdP Hari Ini</h3>
+          <span class="text-[11px] text-slate-500">Tandakan slot yang ingin dijana</span>
+        </div>
+        <div id="dailyScheduleList" class="space-y-2"></div>
+      </div>
+
+      <!-- Butang Jana -->
+      <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+        <button id="btnGenerateToday" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">
+          ⚡ Jana Hari Ini (1-Klik)
+        </button>
+        <button id="btnGenerateWeek" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+          🗓️ Jana 1 Minggu Penuh (Isnin–Jumaat)
+        </button>
+        <span id="genProgressText" class="text-xs font-semibold text-blue-700"></span>
+      </div>
+    </section>
+
+    <!-- KAD 4: SENARAI RPH DIJANA -->
+    <section class="space-y-4">
+      <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">4. Hasil RPH Dijana (<span id="rphCountBadge">0</span>)</h2>
+          <select id="filterMingguSelect" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white font-semibold">
+            <option value="ALL">Semua Minggu</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnExportWord" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 shadow-sm transition">📄 Eksport Word (.doc)</button>
+          <button id="btnPrintRph" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-700 text-white hover:bg-slate-800 shadow-sm transition">🖨️ Cetak / PDF</button>
+          <button id="btnClearAllRph" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">🗑️ Padam Semua</button>
+        </div>
+      </div>
+
+      <div id="rphOutputList" class="space-y-5">
+        <div class="no-print bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">
+          Belum ada RPH dijana. Pilih tarikh dan klik <b>⚡ Jana Hari Ini</b> atau <b>🗓️ Jana 1 Minggu Penuh</b>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL 1: INDEKS RPT BERSTRUKTUR ==================== -->
+  <div id="rptIndexModal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="rptIndexModalTitle" class="text-base font-bold text-slate-900">📋 Indeks RPT Berstruktur</h3>
+          <p class="text-xs text-slate-500">Indeks disimpan kekal dalam pelayar. Mod Tanpa API Key akan membaca terus daripada indeks ini dengan ketepatan 100%.</p>
+        </div>
+        <button id="closeRptIndexModal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">Minggu:</span>
+            <button id="idxPrevWeek" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold">◀</button>
+            <input type="number" id="idxWeekInput" min="1" max="45" value="1" class="w-16 text-center rounded-lg border border-slate-300 px-2 py-1 text-sm font-bold" />
+            <button id="idxNextWeek" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold">▶</button>
+            <select id="idxJumpWeek" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white font-medium"></select>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <label for="idxWeekDateRange" class="text-xs font-semibold text-slate-600">Tarikh Minggu:</label>
+              <input type="text" id="idxWeekDateRange" placeholder="cth: 12.01.2026 - 16.01.2026" class="w-48 rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnExtractWeekOffline" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">🔍 Ekstrak Lajur (Offline)</button>
+            <button id="btnExtractWeekAI" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">⚡ Indeks Minggu Ini (AI)</button>
+            <button id="btnAutoIndexAllOffline" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">📦 Auto-Indeks Semua (Offline)</button>
+            <button id="btnAutoIndexYearAI" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 shadow-sm">🚀 Indeks Sepanjang Tahun (AI)</button>
+            <button id="btnStopYearAI" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">⏹️ Henti</button>
+          </div>
+        </div>
+
+        <div id="idxStatusBanner" class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800">
+          Status indeks minggu akan dipaparkan di sini.
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-2.5 text-left w-24">Hari / Baris</th>
+                <th class="p-2.5 text-left">Tema / Unit</th>
+                <th class="p-2.5 text-left">Topik / Tajuk</th>
+                <th class="p-2.5 text-left">Standard Kandungan (SK)</th>
+                <th class="p-2.5 text-left">Standard Pembelajaran (SP)</th>
+                <th class="p-2.5 text-left">BBM / Halaman</th>
+              </tr>
+            </thead>
+            <tbody id="idxTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">💡 Sunting jika perlu dan klik Simpan. Data ini kekal disimpan untuk janaan Offline.</span>
+        <div class="flex items-center gap-2">
+          <button id="btnClearIdxWeek" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">🗑️ Kosongkan Minggu Ini</button>
+          <button id="btnSaveIdxWeek" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">💾 Simpan Indeks Minggu Ini</button>
+          <button id="btnCloseIdxFooter" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: URUS JADUAL WAKTU PERIBADI ==================== -->
+  <div id="timetableModal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">🗓️ Urus Jadual Waktu Peribadi</h3>
+          <p class="text-xs text-slate-500">Imbas jadual waktu secara automatik (PDF / Gambar / Word) atau tambah secara manual.</p>
+        </div>
+        <button id="closeTimetableModal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenImportTimetable" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm">📥 Imbas / Muat Naik Jadual Waktu</button>
+          <button id="btnAddSlotManual" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">➕ Tambah Slot Manual</button>
+          <button id="btnExportTimetableJson" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200">📤 Eksport (.json)</button>
+          <button id="btnImportTimetableJson" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200">📥 Import (.json)</button>
+          <input type="file" id="inputImportTimetableJson" accept=".json" class="hidden" />
+          <button id="btnClearTimetableAll" class="ml-auto px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">🗑️ Kosongkan Semua</button>
+        </div>
+
+        <!-- Tab Hari -->
+        <div id="ttDayTabs" class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2"></div>
+
+        <!-- Senarai Slot Hari Dipilih -->
+        <div id="ttDaySlotList" class="space-y-2"></div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button id="btnCloseTtFooter" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">Selesai &amp; Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: IMBAS JADUAL WAKTU (KETEPATAN TINGGI) ==================== -->
+  <div id="scanTimetableModal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📥 Imbas &amp; Ekstrak Jadual Waktu (Ketepatan Tinggi)</h3>
+          <p class="text-xs text-slate-500">AI Vision 2-Fasa (Skala 2.5x) untuk PDF/Gambar &amp; Penghurai XML/Koordinat Offline untuk .docx/.pdf.</p>
+        </div>
+        <button id="closeScanModal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="md:col-span-6">
+            <label for="scanFileInput" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Fail Jadual Waktu (.pdf, .docx, .png, .jpg):</label>
+            <input type="file" id="scanFileInput" accept=".pdf,.docx,image/*" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5" />
+          </div>
+          <div class="md:col-span-6">
+            <label for="scanTeacherFilter" class="block text-xs font-semibold text-slate-700 mb-1">Tapis Nama / Kod Guru (Pilihan — jika jadual induk):</label>
+            <input type="text" id="scanTeacherFilter" placeholder="cth: ALY / Pn. Alyvian (biarkan kosong jika jadual peribadi)" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+          </div>
+          <div class="md:col-span-12 flex flex-wrap items-center gap-2 pt-1">
+            <button id="btnRunScanAI" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm">✨ Imbas AI Vision 2-Fasa (Disyorkan)</button>
+            <button id="btnRunScanOffline" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">🛡️ Ekstrak Offline Pintar (.docx / .pdf)</button>
+            <span id="scanStatusMsg" class="text-xs font-medium text-slate-600"></span>
+          </div>
+        </div>
+
+        <!-- Skrin Semakan Interaktif -->
+        <div id="scanReviewSection" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50 border border-blue-200 rounded-xl p-3">
+            <div>
+              <div class="text-xs font-bold text-blue-900">Jalur Kepala Masa Dikesan:</div>
+              <div id="scanDetectedHeaders" class="text-[11px] text-blue-800 mt-0.5 flex flex-wrap gap-1"></div>
+            </div>
+            <button id="btnAutoMergeScan" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">🔗 Auto-Gabung Waktu Berturutan</button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2 text-left">Hari</th>
+                  <th class="p-2 text-left">Masa</th>
+                  <th class="p-2 text-left">Subjek</th>
+                  <th class="p-2 text-left">Kelas</th>
+                  <th class="p-2 text-left">Kurikulum</th>
+                  <th class="p-2 text-left">Bahasa</th>
+                  <th class="p-2 text-left">Amaran Semakan</th>
+                  <th class="p-2 text-center">Padam</th>
+                </tr>
+              </thead>
+              <tbody id="scanPreviewBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <span class="text-xs text-slate-500">Semak dan betulkan sebarang masa/subjek sebelum menyimpan.</span>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelScan" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Batal</button>
+          <button id="btnConfirmScanSave" class="hidden px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">✅ Sahkan &amp; Simpan ke Jadual Waktu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SUNTING RPH ==================== -->
+  <div id="editRphModal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">✏️ Sunting RPH</h3>
+        <button id="closeEditRphModal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 text-xs flex-1">
+        <input type="hidden" id="editRphId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="font-semibold block mb-1">Tema / Unit</label><input id="editTema" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          <div><label class="font-semibold block mb-1">Tajuk / Topik</label><input id="editTopik" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="font-semibold block mb-1">Standard Kandungan (SK)</label><textarea id="editSk" rows="2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"></textarea></div>
+          <div><label class="font-semibold block mb-1">Standard Pembelajaran (SP)</label><textarea id="editSp" rows="2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"></textarea></div>
+        </div>
+        <div><label class="font-semibold block mb-1">Objektif Pembelajaran (satu baris satu item)</label><textarea id="editObjektif" rows="3" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"></textarea></div>
+        <div><label class="font-semibold block mb-1">Kriteria Kejayaan (satu baris satu item)</label><textarea id="editKriteria" rows="2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"></textarea></div>
+        <div><label class="font-semibold block mb-1">Aktiviti PdP (Permulaan / Perkembangan / Penutup)</label><textarea id="editAktiviti" rows="5" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5"></textarea></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="font-semibold block mb-1">BBM / Bahan Bantu Mengajar</label><input id="editBbm" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          <div><label class="font-semibold block mb-1">EMK / Nilai / KBAT / PBD</label><input id="editEmk" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+        <button id="btnCancelEditRph" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300">Batal</button>
+        <button id="btnSaveEditRph" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">💾 Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: LEMBARAN KERJA PBD ==================== -->
+  <div id="worksheetModal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="worksheetModalTitle" class="text-base font-bold text-slate-900">📝 Lembaran Kerja PBD (3 Aras)</h3>
+        <button id="closeWorksheetModal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-3">
+        <div id="worksheetStatus" class="hidden rounded-lg border px-3 py-2 text-xs font-medium"></div>
+        <div id="worksheetContent" class="prose prose-sm max-w-none bg-white border border-slate-200 rounded-xl p-5"></div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+        <button id="btnExportWorksheetWord" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800">📄 Muat Turun Word (.doc)</button>
+        <button id="btnCloseWorksheetFooter" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ==================== 1. KONFIGURASI & PEMALAR ====================
+  var DB_NAME = "RPH_DB_PRO_V4";
+  var DB_VERSION = 1;
+  var STORE_RPT = "rpt_files";
+
+  var LS_KEYS = {
+    API_KEY: "rph_gemini_api_key_v4",
+    MODEL: "rph_gemini_model_v4",
+    CUSTOM_MODEL: "rph_gemini_custom_model_v4",
+    MODE: "rph_engine_mode_v4",
+    JADUAL: "rph_jadual_peribadi_v4",
+    RPH_LIST: "rph_senarai_dijana_v4",
+    GURU: "rph_nama_guru_v4",
+    SEKOLAH: "rph_nama_sekolah_v4"
+  };
+
+  var DEFAULT_MODEL = "gemini-3.5-flash-lite";
+  var HARI_LIST = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat"];
+
+  var KAMUS_SUBJEK = {
+    "BM": { nama: "Bahasa Melayu", bahasa: "MS", kurikulum: "KSSR" },
+    "BI": { nama: "Bahasa Inggeris", bahasa: "EN", kurikulum: "KSSR" },
+    "MT": { nama: "Matematik", bahasa: "MS", kurikulum: "KSSR" },
+    "M3": { nama: "Matematik", bahasa: "MS", kurikulum: "KSSR" },
+    "SN": { nama: "Sains", bahasa: "MS", kurikulum: "KSSR" },
+    "PI": { nama: "Pendidikan Islam", bahasa: "MS", kurikulum: "KSSR" },
+    "PM": { nama: "Pendidikan Moral", bahasa: "MS", kurikulum: "KSSR" },
+    "BA": { nama: "Bahasa Arab", bahasa: "AR", kurikulum: "KSSR" },
+    "BKD": { nama: "Bahasa Kadazan Dusun", bahasa: "BKD", kurikulum: "KSSR" },
+    "PSV": { nama: "Pendidikan Seni Visual", bahasa: "MS", kurikulum: "KSSR" },
+    "MZ": { nama: "Pendidikan Muzik", bahasa: "MS", kurikulum: "KSSR" },
+    "PJ": { nama: "Pendidikan Jasmani", bahasa: "MS", kurikulum: "KSSR" },
+    "PK": { nama: "Pendidikan Kesihatan", bahasa: "MS", kurikulum: "KSSR" },
+    "PJPK": { nama: "Pendidikan Jasmani & Kesihatan", bahasa: "MS", kurikulum: "KSSR" },
+    "RBT": { nama: "Reka Bentuk dan Teknologi", bahasa: "MS", kurikulum: "KSSR" },
+    "SEJ": { nama: "Sejarah", bahasa: "MS", kurikulum: "KSSR" },
+    "AM": { nama: "Alam dan Manusia", bahasa: "MS", kurikulum: "KP2027" },
+    "PKK": { nama: "Pembentukan Karakter", bahasa: "MS", kurikulum: "KP2027" }
+  };
+
+  // Konfigurasi PDF.js tanpa amaran worker / TT font
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "";
+  }
+
+  // Keadaan Aplikasi
+  var db = null;
+  var senaraiRpt = [];
+  var jadualWaktu = { Isnin: [], Selasa: [], Rabu: [], Khamis: [], Jumaat: [] };
+  var senaraiRph = [];
+  var activeIdxRptId = null;
+  var activeIdxWeek = 1;
+  var stopYearAiFlag = false;
+  var activeTtDay = "Isnin";
+  var scanDraftSlots = [];
+  var scanDetectedTimes = [];
+  var activeWorksheetTitle = "Lembaran_PBD";
+  var deferredPrompt = null;
+
+  // ==================== 2. UTILITI UMUM ====================
+  function $(id) { return document.getElementById(id); }
+
+  function uid(prefix) {
+    return (prefix || "id") + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg, type) {
+    var el = $("globalToast");
+    var cls = "no-print rounded-xl border px-4 py-3 text-sm font-medium shadow-sm ";
+    if (type === "error") cls += "bg-rose-50 border-rose-300 text-rose-800";
+    else if (type === "warn") cls += "bg-amber-50 border-amber-300 text-amber-800";
+    else cls += "bg-emerald-50 border-emerald-300 text-emerald-800";
+    el.className = cls;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._t);
+    el._t = setTimeout(function() { el.classList.add("hidden"); }, 5500);
+  }
+
+  function formatTarikhISO(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function formatTarikhMY(iso) {
+    if (!iso) return "";
+    var p = iso.split("-");
+    if (p.length !== 3) return iso;
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
+  function dapatkanHariDariISO(iso) {
+    if (!iso) return "Isnin";
+    var d = new Date(iso + "T00:00:00");
+    var map = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+    return map[d.getDay()] || "Isnin";
+  }
+
+  function dapatkanModEnjin() {
+    return localStorage.getItem(LS_KEYS.MODE) || "offline";
+  }
+
+  function dapatkanModelAktif() {
+    var sel = $("geminiModel").value;
+    if (sel === "custom") {
+      return ($("customModelInput").value || "").trim() || DEFAULT_MODEL;
+    }
+    return sel || DEFAULT_MODEL;
+  }
+
+  function kembangSubjek(kodAtauNama) {
+    var raw = String(kodAtauNama || "").trim();
+    var up = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (KAMUS_SUBJEK[up]) return KAMUS_SUBJEK[up];
+    var lower = raw.toLowerCase();
+    if (lower.indexOf("english") >= 0 || lower.indexOf("inggeris") >= 0) return { nama: "Bahasa Inggeris", bahasa: "EN", kurikulum: "KSSR" };
+    if (lower.indexOf("arab") >= 0) return { nama: "Bahasa Arab", bahasa: "AR", kurikulum: "KSSR" };
+    if (lower.indexOf("kadazan") >= 0 || lower.indexOf("dusun") >= 0) return { nama: "Bahasa Kadazan Dusun", bahasa: "BKD", kurikulum: "KSSR" };
+    if (lower.indexOf("alam dan manusia") >= 0 || lower.indexOf("karakter") >= 0) return { nama: raw, bahasa: "MS", kurikulum: "KP2027" };
+    return { nama: raw || "Bahasa Melayu", bahasa: "MS", kurikulum: "KSSR" };
+  }
+
+  // ==================== 3. INDEXEDDB & PENYIMPANAN ====================
+  function initDB() {
+    return new Promise(function(resolve, reject) {
+      var req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function(e) {
+        var idb = e.target.result;
+        if (!idb.objectStoreNames.contains(STORE_RPT)) {
+          idb.createObjectStore(STORE_RPT, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function(e) { db = e.target.result; resolve(db); };
+      req.onerror = function(e) { reject(e.target.error); };
+    });
+  }
+
+  function dbGetAllRpt() {
+    return new Promise(function(resolve, reject) {
+      var tx = db.transaction(STORE_RPT, "readonly");
+      var req = tx.objectStore(STORE_RPT).getAll();
+      req.onsuccess = function() { resolve(req.result || []); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function dbPutRpt(rec) {
+    return new Promise(function(resolve, reject) {
+      var tx = db.transaction(STORE_RPT, "readwrite");
+      tx.objectStore(STORE_RPT).put(rec);
+      tx.oncomplete = function() { resolve(); };
+      tx.onerror = function() { reject(tx.error); };
+    });
+  }
+
+  function dbDeleteRpt(id) {
+    return new Promise(function(resolve, reject) {
+      var tx = db.transaction(STORE_RPT, "readwrite");
+      tx.objectStore(STORE_RPT).delete(id);
+      tx.oncomplete = function() { resolve(); };
+      tx.onerror = function() { reject(tx.error); };
+    });
+  }
+
+  function dbClearRpt() {
+    return new Promise(function(resolve, reject) {
+      var tx = db.transaction(STORE_RPT, "readwrite");
+      tx.objectStore(STORE_RPT).clear();
+      tx.oncomplete = function() { resolve(); };
+      tx.onerror = function() { reject(tx.error); };
+    });
+  }
+
+  function simpanJadual() {
+    localStorage.setItem(LS_KEYS.JADUAL, JSON.stringify(jadualWaktu));
+  }
+
+  function simpanSenaraiRph() {
+    localStorage.setItem(LS_KEYS.RPH_LIST, JSON.stringify(senaraiRph));
+  }
+
+  function muatDataSetempat() {
+    // Auto-migrasi model lama kepada gemini-3.5-flash-lite
+    var savedModel = localStorage.getItem(LS_KEYS.MODEL) || DEFAULT_MODEL;
+    var deprecatedModels = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro"];
+    if (deprecatedModels.indexOf(savedModel) >= 0) {
+      savedModel = DEFAULT_MODEL;
+      localStorage.setItem(LS_KEYS.MODEL, DEFAULT_MODEL);
+    }
+    var modelSelect = $("geminiModel");
+    if (["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-pro", "custom"].indexOf(savedModel) >= 0) {
+      modelSelect.value = savedModel;
+    } else {
+      modelSelect.value = "custom";
+      $("customModelInput").value = savedModel;
+    }
+    $("customModelInput").classList.toggle("hidden", modelSelect.value !== "custom");
+    if (localStorage.getItem(LS_KEYS.CUSTOM_MODEL)) {
+      $("customModelInput").value = localStorage.getItem(LS_KEYS.CUSTOM_MODEL);
+    }
+
+    $("apiKey").value = localStorage.getItem(LS_KEYS.API_KEY) || "";
+    $("namaGuru").value = localStorage.getItem(LS_KEYS.GURU) || "";
+    $("namaSekolah").value = localStorage.getItem(LS_KEYS.SEKOLAH) || "";
+
+    try {
+      var j = JSON.parse(localStorage.getItem(LS_KEYS.JADUAL) || "null");
+      if (j && typeof j === "object") {
+        HARI_LIST.forEach(function(h) { jadualWaktu[h] = Array.isArray(j[h]) ? j[h] : []; });
+      }
+    } catch (e) {}
+
+    try {
+      var r = JSON.parse(localStorage.getItem(LS_KEYS.RPH_LIST) || "[]");
+      if (Array.isArray(r)) senaraiRph = r;
+    } catch (e) {}
+
+    kemaskiniUIMode();
+  }
+
+  function kemaskiniUIMode() {
+    var mod = dapatkanModEnjin();
+    var offBtn = $("modeOfflineBtn");
+    var aiBtn = $("modeAiBtn");
+    if (mod === "offline") {
+      offBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm transition";
+      aiBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+    } else {
+      aiBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition";
+      offBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+    }
+  }
+
+  // ==================== 4. GEMINI API CLIENT ====================
+  async function panggilGeminiAPI(parts, expectJson) {
+    if (!navigator.onLine) {
+      throw new Error("Anda sedang berada dalam Mod Offline. Sambungkan internet untuk menggunakan fungsi AI, atau tukar ke Mod Tanpa API Key.");
+    }
+    var key = ($("apiKey").value || "").trim();
+    if (!key) throw new Error("Sila masukkan Google Gemini API Key terlebih dahulu.");
+    var model = dapatkanModelAktif();
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
+
+    var body = {
+      contents: [{ role: "user", parts: parts }],
+      generationConfig: { temperature: 0.2 }
+    };
+    if (expectJson) {
+      body.generationConfig.responseMimeType = "application/json";
+    }
+
+    var res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    var data = await res.json();
+    if (!res.ok) {
+      var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
+      throw new Error("Gemini API: " + errMsg);
+    }
+    var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+      ? data.candidates[0].content.parts.map(function(p) { return p.text || ""; }).join("")
+      : "";
+    if (!txt) throw new Error("Tiada respons teks daripada Gemini API.");
+    return txt;
+  }
+
+  function parseJsonSelamat(raw) {
+    var cleaned = String(raw || "").trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    return JSON.parse(cleaned);
+  }
+
+  // ==================== 5. PEMBACA FAIL RPT (PDF / DOCX) ====================
+  async function ekstrakTeksFail(file) {
+    var name = file.name.toLowerCase();
+    var buf = await file.arrayBuffer();
+    if (name.endsWith(".pdf")) {
+      if (!window.pdfjsLib) throw new Error("Pustaka PDF.js tidak tersedia (perlu sambungan internet kali pertama).");
+      var pdf = await pdfjsLib.getDocument({ data: buf, verbosity: 0 }).promise;
+      var fullText = [];
+      for (var p = 1; p <= pdf.numPages; p++) {
+        var page = await pdf.getPage(p);
+        var tc = await page.getTextContent();
+        var lines = {};
+        tc.items.forEach(function(item) {
+          var y = Math.round(item.transform[5] / 5) * 5;
+          if (!lines[y]) lines[y] = [];
+          lines[y].push({ x: item.transform[4], str: item.str });
+        });
+        var ys = Object.keys(lines).map(Number).sort(function(a, b) { return b - a; });
+        var pageText = ys.map(function(y) {
+          return lines[y].sort(function(a, b) { return a.x - b.x; }).map(function(i) { return i.str; }).join(" ");
+        }).join("\n");
+        fullText.push("=== HALAMAN " + p + " ===\n" + pageText);
+      }
+      return fullText.join("\n\n");
+    } else if (name.endsWith(".docx")) {
+      if (window.mammoth) {
+        var res = await mammoth.extractRawText({ arrayBuffer: buf });
+        return res.value || "";
+      }
+      if (window.JSZip) {
+        var zip = await JSZip.loadAsync(buf);
+        var xml = await zip.file("word/document.xml").async("string");
+        return xml.replace(/<w:p[^>]*>/g, "\n").replace(/<w:tc[^>]*>/g, " | ").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ");
+      }
+      throw new Error("Pustaka pembaca .docx tidak tersedia.");
+    }
+    throw new Error("Format fail tidak disokong. Sila muat naik .pdf atau .docx.");
+  }
+
+  async function muatNaikFailRpt(files, replaceId) {
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      try {
+        showToast("⏳ Membaca fail " + f.name + "...", "warn");
+        var teks = await ekstrakTeksFail(f);
+        var existing = replaceId ? senaraiRpt.find(function(r) { return r.id === replaceId; }) : null;
+        var rec = {
+          id: existing ? existing.id : uid("rpt"),
+          nama: f.name.replace(/\.(pdf|docx)$/i, ""),
+          namaFail: f.name,
+          saizKB: Math.max(1, Math.round(f.size / 1024)),
+          teksPenuh: teks,
+          indeksMinggu: existing ? (existing.indeksMinggu || {}) : {},
+          tarikhMinggu: existing ? (existing.tarikhMinggu || {}) : {},
+          dikemaskini: new Date().toISOString()
+        };
+        await dbPutRpt(rec);
+        showToast("✅ Fail RPT '" + rec.nama + "' berjaya disimpan!", "ok");
+      } catch (err) {
+        showToast("❌ Gagal membaca " + f.name + ": " + err.message, "error");
+      }
+    }
+    senaraiRpt = await dbGetAllRpt();
+    renderPustakaRpt();
+    renderJadualHarian();
+  }
+
+  function renderPustakaRpt() {
+    var box = $("rptLibraryList");
+    if (!senaraiRpt.length) {
+      box.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">Belum ada fail RPT dimuat naik. Klik butang di atas untuk menambah RPT.</div>';
+      return;
+    }
+    box.innerHTML = senaraiRpt.map(function(r) {
+      var countIdx = Object.keys(r.indeksMinggu || {}).length;
+      return '<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 flex flex-col justify-between gap-2.5">' +
+        '<div>' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<h3 class="text-xs font-bold text-slate-800 break-words">' + escHtml(r.nama) + '</h3>' +
+            '<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (countIdx > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + countIdx + ' Minggu Diindeks</span>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-500 mt-1">' + escHtml(r.namaFail) + ' • ' + r.saizKB + ' KB</p>' +
+        '</div>' +
+        '<div class="flex flex-wrap gap-1.5 pt-1">' +
+          '<button data-act="index" data-id="' + r.id + '" class="rpt-act-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-700">📋 Indeks RPT</button>' +
+          '<button data-act="replace" data-id="' + r.id + '" class="rpt-act-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">🔄 Ganti</button>' +
+          '<button data-act="delete" data-id="' + r.id + '" class="rpt-act-btn ml-auto px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">🗑️</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    box.querySelectorAll(".rpt-act-btn").forEach(function(btn) {
+      btn.addEventListener("click", async function() {
+        var id = btn.getAttribute("data-id");
+        var act = btn.getAttribute("data-act");
+        if (act === "index") {
+          bukaModalIndeksRpt(id);
+        } else if (act === "replace") {
+          $("rptReplaceInput").setAttribute("data-replace-id", id);
+          $("rptReplaceInput").click();
+        } else if (act === "delete") {
+          if (!confirm("Padam fail RPT ini daripada pustaka?")) return;
+          await dbDeleteRpt(id);
+          senaraiRpt = await dbGetAllRpt();
+          renderPustakaRpt();
+          renderJadualHarian();
+          showToast("🗑️ Fail RPT dipadam.", "ok");
+        }
+      });
+    });
+  }
+
+  // ==================== 6. INDEKS RPT BERSTRUKTUR (OFFLINE & AI SEPANJANG TAHUN) ====================
+  function ekstrakSegmenMingguDariTeks(teks, minggu) {
+    var src = String(teks || "");
+    var re = new RegExp("(?:MINGGU|WEEK|M)\\s*[:\\-]?\\s*0?" + minggu + "\\b", "i");
+    var m = re.exec(src);
+    if (!m) return "";
+    var start = Math.max(0, m.index - 100);
+    var nextRe = new RegExp("(?:MINGGU|WEEK)\\s*[:\\-]?\\s*0?" + (minggu + 1) + "\\b", "i");
+    var rest = src.slice(m.index + m[0].length);
+    var mNext = nextRe.exec(rest);
+    var end = mNext ? (m.index + m[0].length + mNext.index) : Math.min(src.length, m.index + 3800);
+    return src.slice(start, Math.min(end, m.index + 4500));
+  }
+
+  function ekstrakTarikhDariSegmen(seg) {
+    var m = seg.match(/(\d{1,2}[\.\/\-]\d{1,2}[\.\/\-]\d{2,4}\s*(?:hingga|to|\-|–)\s*\d{1,2}[\.\/\-]\d{1,2}[\.\/\-]\d{2,4})/i);
+    if (m) return m[1].replace(/\s+/g, " ").trim();
+    var m2 = seg.match(/(\d{1,2}\s*(?:Jan|Feb|Mac|Mar|Apr|Mei|May|Jun|Jul|Ogos|Aug|Sep|Okt|Oct|Nov|Dis|Dec)[a-z]*\s*(?:\-|–|hingga)\s*\d{1,2}\s*(?:Jan|Feb|Mac|Mar|Apr|Mei|May|Jun|Jul|Ogos|Aug|Sep|Okt|Oct|Nov|Dis|Dec)[a-z]*\s*\d{2,4}?)/i);
+    return m2 ? m2[1].trim() : "";
+  }
+
+  function ekstrakLajurOffline(teks, minggu) {
+    var seg = ekstrakSegmenMingguDariTeks(teks, minggu);
+    if (!seg) return null;
+
+    var tarikh = ekstrakTarikhDariSegmen(seg);
+    var temaMatch = seg.match(/(?:TEMA|THEME|UNIT)\s*[:\-]?\s*([^\n]{3,90})/i);
+    var tema = temaMatch ? temaMatch[1].trim() : "";
+    var tajukMatch = seg.match(/(?:TAJUK|TOPIK|TOPIC)\s*[:\-]?\s*([^\n]{3,90})/i);
+    var tajukUmum = tajukMatch ? tajukMatch[1].trim() : "";
+
+    var skMatches = seg.match(/\b\d+\.\d+(?!\.\d)\s+[^\n]{5,140}/g) || [];
+    var spMatches = seg.match(/\b\d+\.\d+\.\d+\s+[^\n]{5,180}/g) || [];
+    var bbmMatch = seg.match(/(?:BT|Buku Teks|BA|Buku Aktiviti|m\/s|hlm)[^\n]{2,60}/gi) || [];
+
+    var rows = [];
+    for (var i = 0; i < 5; i++) {
+      var sp = spMatches[i] || spMatches[0] || "";
+      var sk = skMatches[Math.min(i, skMatches.length - 1)] || skMatches[0] || "";
+      rows.push({
+        tema: tema,
+        topik: tajukUmum || (sp ? sp.replace(/^\d+\.\d+\.\d+\s*/, "").slice(0, 65) : ""),
+        sk: sk.trim(),
+        sp: sp.trim(),
+        bbm: bbmMatch[i] || bbmMatch[0] || ""
+      });
+    }
+    return { tarikh: tarikh, rows: rows };
+  }
+
+  function bukaModalIndeksRpt(rptId) {
+    var rpt = senaraiRpt.find(function(r) { return r.id === rptId; });
+    if (!rpt) return;
+    activeIdxRptId = rptId;
+    activeIdxWeek = parseInt($("mingguSelect").value, 10) || 1;
+    $("rptIndexModalTitle").textContent = "📋 Indeks RPT Berstruktur — " + rpt.nama;
+    $("rptIndexModal").classList.remove("hidden");
+    muatPaparanMingguIndeks();
+  }
+
+  function muatPaparanMingguIndeks() {
+    var rpt = senaraiRpt.find(function(r) { return r.id === activeIdxRptId; });
+    if (!rpt) return;
+    $("idxWeekInput").value = activeIdxWeek;
+
+    var jumpSel = $("idxJumpWeek");
+    var keys = Object.keys(rpt.indeksMinggu || {}).map(Number).sort(function(a, b) { return a - b; });
+    jumpSel.innerHTML = '<option value="">-- Lompat ke Minggu Diindeks (' + keys.length + ') --</option>' +
+      keys.map(function(w) {
+        var dt = (rpt.tarikhMinggu && rpt.tarikhMinggu[w]) ? (" (" + rpt.tarikhMinggu[w] + ")") : "";
+        return '<option value="' + w + '">Minggu ' + w + escHtml(dt) + '</option>';
+      }).join("");
+
+    var dataMinggu = (rpt.indeksMinggu && rpt.indeksMinggu[activeIdxWeek]) ? rpt.indeksMinggu[activeIdxWeek] : null;
+    $("idxWeekDateRange").value = (rpt.tarikhMinggu && rpt.tarikhMinggu[activeIdxWeek]) ? rpt.tarikhMinggu[activeIdxWeek] : "";
+
+    var banner = $("idxStatusBanner");
+    if (dataMinggu && dataMinggu.length) {
+      banner.className = "rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800";
+      banner.textContent = "✅ Minggu " + activeIdxWeek + " telah diindeks dan sedia untuk Mod Offline.";
+    } else {
+      banner.className = "rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800";
+      banner.textContent = "Minggu " + activeIdxWeek + " belum diindeks. Klik '🔍 Ekstrak Lajur (Offline)', '⚡ Indeks Minggu Ini (AI)', atau '🚀 Indeks Sepanjang Tahun (AI)'.";
+    }
+
+    var tbody = $("idxTableBody");
+    tbody.innerHTML = HARI_LIST.map(function(hari, idx) {
+      var row = (dataMinggu && dataMinggu[idx]) ? dataMinggu[idx] : { tema: "", topik: "", sk: "", sp: "", bbm: "" };
+      return '<tr>' +
+        '<td class="p-2.5 bg-slate-50 align-top"><div class="font-bold text-blue-900">' + hari + '</div><div class="text-[10px] text-slate-500">Baris ' + (idx + 1) + '</div></td>' +
+        '<td class="p-1.5"><textarea data-row="' + idx + '" data-col="tema" rows="2" placeholder="Tema / Unit..." class="idx-cell w-full border border-slate-200 rounded-lg p-1.5 text-xs">' + escHtml(row.tema) + '</textarea></td>' +
+        '<td class="p-1.5"><textarea data-row="' + idx + '" data-col="topik" rows="2" placeholder="Topik / Tajuk..." class="idx-cell w-full border border-slate-200 rounded-lg p-1.5 text-xs">' + escHtml(row.topik) + '</textarea></td>' +
+        '<td class="p-1.5"><textarea data-row="' + idx + '" data-col="sk" rows="2" placeholder="Standard Kandungan..." class="idx-cell w-full border border-slate-200 rounded-lg p-1.5 text-xs">' + escHtml(row.sk) + '</textarea></td>' +
+        '<td class="p-1.5"><textarea data-row="' + idx + '" data-col="sp" rows="2" placeholder="Standard Pembelajaran..." class="idx-cell w-full border border-slate-200 rounded-lg p-1.5 text-xs">' + escHtml(row.sp) + '</textarea></td>' +
+        '<td class="p-1.5"><textarea data-row="' + idx + '" data-col="bbm" rows="2" placeholder="BT m/s..., BA..." class="idx-cell w-full border border-slate-200 rounded-lg p-1.5 text-xs">' + escHtml(row.bbm) + '</textarea></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  async function simpanIndeksMingguSemasa() {
+    var rpt = senaraiRpt.find(function(r) { return r.id === activeIdxRptId; });
+    if (!rpt) return;
+    var rows = [];
+    for (var i = 0; i < 5; i++) rows.push({ tema: "", topik: "", sk: "", sp: "", bbm: "" });
+    document.querySelectorAll(".idx-cell").forEach(function(el) {
+      var r = parseInt(el.getAttribute("data-row"), 10);
+      var c = el.getAttribute("data-col");
+      rows[r][c] = el.value.trim();
+    });
+    if (!rpt.indeksMinggu) rpt.indeksMinggu = {};
+    if (!rpt.tarikhMinggu) rpt.tarikhMinggu = {};
+    rpt.indeksMinggu[activeIdxWeek] = rows;
+    var dt = $("idxWeekDateRange").value.trim();
+    if (dt) rpt.tarikhMinggu[activeIdxWeek] = dt;
+    await dbPutRpt(rpt);
+    senaraiRpt = await dbGetAllRpt();
+    renderPustakaRpt();
+    muatPaparanMingguIndeks();
+    showToast("💾 Indeks Minggu " + activeIdxWeek + " disimpan!", "ok");
+  }
+
+  async function indeksMingguDenganAI(mingguList) {
+    var rpt = senaraiRpt.find(function(r) { return r.id === activeIdxRptId; });
+    if (!rpt) return;
+    var segmenGabung = mingguList.map(function(w) {
+      var s = ekstrakSegmenMingguDariTeks(rpt.teksPenuh, w);
+      return "### MINGGU " + w + "\n" + (s || "(Tiada teks khusus ditemui untuk Minggu " + w + ")");
+    }).join("\n\n");
+
+    var prompt = "Anda ialah pakar kurikulum KPM Malaysia. Ekstrak kandungan RPT bagi minggu-minggu berikut: " + mingguList.join(", ") + ".\n" +
+      "Pulangkan HANYA objek JSON sah mengikut format tepat ini:\n" +
+      '{ "weeks": [ { "minggu": 1, "tarikh": "12.01.2026 - 16.01.2026", "rows": [ { "tema": "", "topik": "", "sk": "", "sp": "", "bbm": "" } ] } ] }\n' +
+      "Syarat:\n" +
+      "- Setiap minggu mesti mempunyai tepat 5 item dalam 'rows' (untuk Baris 1/Isnin hingga Baris 5/Jumaat).\n" +
+      "- Masukkan 'tarikh' minggu tepat seperti dalam dokumen RPT jika ada (jika tiada, biarkan kosong).\n" +
+      "- Kekalkan kod nombor SK dan SP asal.\n\n" +
+      "DOKUMEN RPT:\n" + segmenGabung;
+
+    var raw = await panggilGeminiAPI([{ text: prompt }], true);
+    var parsed = parseJsonSelamat(raw);
+    var arr = Array.isArray(parsed.weeks) ? parsed.weeks : [];
+    if (!rpt.indeksMinggu) rpt.indeksMinggu = {};
+    if (!rpt.tarikhMinggu) rpt.tarikhMinggu = {};
+
+    arr.forEach(function(item) {
+      var w = parseInt(item.minggu, 10);
+      if (!w) return;
+      var rows = Array.isArray(item.rows) ? item.rows.slice(0, 5) : [];
+      while (rows.length < 5) rows.push({ tema: "", topik: "", sk: "", sp: "", bbm: "" });
+      rpt.indeksMinggu[w] = rows.map(function(r) {
+        return {
+          tema: String(r.tema || ""),
+          topik: String(r.topik || ""),
+          sk: String(r.sk || ""),
+          sp: String(r.sp || ""),
+          bbm: String(r.bbm || "")
+        };
+      });
+      if (item.tarikh) rpt.tarikhMinggu[w] = String(item.tarikh).trim();
+    });
+
+    await dbPutRpt(rpt);
+    senaraiRpt = await dbGetAllRpt();
+    renderPustakaRpt();
+  }
+
+  async function jalankanIndeksSepanjangTahunAI() {
+    var rpt = senaraiRpt.find(function(r) { return r.id === activeIdxRptId; });
+    if (!rpt) return;
+    // Kesan semua nombor minggu wujud dalam teks RPT
+    var detected = [];
+    for (var w = 1; w <= 43; w++) {
+      if (ekstrakSegmenMingguDariTeks(rpt.teksPenuh, w)) {
+        if (!rpt.indeksMinggu || !rpt.indeksMinggu[w]) detected.push(w);
+      }
+    }
+    if (!detected.length) {
+      showToast("✅ Semua minggu yang dikesan dalam RPT ini sudah pun diindeks!", "ok");
+      return;
+    }
+
+    stopYearAiFlag = false;
+    $("btnStopYearAI").classList.remove("hidden");
+    $("btnAutoIndexYearAI").disabled = true;
+    var banner = $("idxStatusBanner");
+    banner.className = "rounded-xl border border-purple-200 bg-purple-50 px-3.5 py-2.5 text-xs font-semibold text-purple-900";
+
+    var batchSize = 4;
+    var siap = 0;
+    try {
+      for (var i = 0; i < detected.length; i += batchSize) {
+        if (stopYearAiFlag) {
+          banner.textContent = "⏹️ Dihentikan oleh pengguna. " + siap + " minggu telah disimpan. Anda boleh sambung semula bila-bila masa.";
+          break;
+        }
+        var batch = detected.slice(i, i + batchSize);
+        banner.textContent = "🚀 Sedang mengindeks Minggu " + batch.join(", ") + " (" + siap + "/" + detected.length + " siap)...";
+        await indeksMingguDenganAI(batch);
+        siap += batch.length;
+        activeIdxWeek = batch[batch.length - 1];
+        muatPaparanMingguIndeks();
+      }
+      if (!stopYearAiFlag) {
+        showToast("🎉 Selesai! " + siap + " minggu RPT telah diindeks & disimpan untuk Mod Offline sepanjang tahun.", "ok");
+      }
+    } catch (err) {
+      banner.className = "rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800";
+      banner.textContent = "❌ Ralat pada kelompok ini (" + siap + " minggu sudah disimpan): " + err.message;
+    } finally {
+      $("btnStopYearAI").classList.add("hidden");
+      $("btnAutoIndexYearAI").disabled = false;
+    }
+  }
+
+  // Padanan automatik Tarikh PdP <-> Minggu RPT
+  function parseTarikhMalaysia(str) {
+    var m = String(str || "").match(/(\d{1,2})[\.\/\-](\d{1,2})[\.\/\-](\d{2,4})/);
+    if (!m) return null;
+    var d = parseInt(m[1], 10), mo = parseInt(m[2], 10) - 1, y = parseInt(m[3], 10);
+    if (y < 100) y += 2000;
+    var dt = new Date(y, mo, d);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function padankanMingguDariTarikh(isoDate) {
+    if (!isoDate) return null;
+    var target = new Date(isoDate + "T00:00:00");
+    for (var i = 0; i < senaraiRpt.length; i++) {
+      var tm = senaraiRpt[i].tarikhMinggu || {};
+      var weeks = Object.keys(tm);
+      for (var j = 0; j < weeks.length; j++) {
+        var w = weeks[j];
+        var rng = String(tm[w] || "");
+        var parts = rng.split(/(?:\-|–|hingga|to)/i);
+        if (parts.length >= 2) {
+          var s = parseTarikhMalaysia(parts[0]);
+          var e = parseTarikhMalaysia(parts[1]);
+          if (s && e && target >= s && target <= e) return parseInt(w, 10);
+        }
+      }
+    }
+    return null;
+  }
+
+  // ==================== 7. URUS JADUAL WAKTU & IMBAS KETEPATAN TINGGI ====================
+  function renderJadualHarian() {
+    var iso = $("tarikhPdp").value;
+    var hari = dapatkanHariDariISO(iso);
+    var autoW = padankanMingguDariTarikh(iso);
+    if (autoW) {
+      $("mingguSelect").value = String(autoW);
+      $("tarikhAutoInfo").textContent = "Hari: " + hari + " • Auto-padan Minggu " + autoW;
+    } else {
+      $("tarikhAutoInfo").textContent = "Hari: " + hari;
+    }
+    $("dailyScheduleTitle").textContent = "Slot PdP — " + hari + " (" + formatTarikhMY(iso) + ")";
+
+    var slots = jadualWaktu[hari] || [];
+    var box = $("dailyScheduleList");
+    if (!slots.length) {
+      box.innerHTML = '<div class="text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl p-4 text-center">Tiada slot PdP direkodkan untuk hari ' + hari + '. Klik <b>🗓️ Urus Jadual Waktu Peribadi</b> untuk menambah atau mengimbas jadual.</div>';
+      return;
+    }
+
+    var rptOpts = '<option value="">-- Pilih RPT (Pilihan) --</option>' +
+      senaraiRpt.map(function(r) { return '<option value="' + r.id + '">' + escHtml(r.nama) + '</option>'; }).join("");
+
+    var barisIdxLalai = Math.max(0, HARI_LIST.indexOf(hari));
+
+    box.innerHTML = slots.map(function(slot, idx) {
+      var rptId = slot.rptId || "";
+      var murid = slot.murid || 20;
+      var baris = (slot.baris != null) ? slot.baris : barisIdxLalai;
+      return '<div class="flex flex-wrap items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-white shadow-sm">' +
+        '<input type="checkbox" class="slot-check w-4 h-4 accent-blue-600" data-idx="' + idx + '" checked />' +
+        '<input type="text" class="slot-masa w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium" data-idx="' + idx + '" value="' + escHtml(slot.masa) + '" />' +
+        '<div class="min-w-[160px] flex-1">' +
+          '<div class="text-xs font-bold text-slate-900">' + escHtml(slot.subjek) + ' • ' + escHtml(slot.kelas) + '</div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 mt-1">' +
+            '<span class="text-[10px] font-semibold text-slate-500">' + escHtml(slot.kurikulum || "KSSR") + ' • ' + escHtml(slot.bahasa || "MS") + '</span>' +
+            '<select class="slot-rpt rounded-lg border border-emerald-300 bg-emerald-50/50 text-emerald-900 text-xs font-medium px-2 py-0.5 max-w-[240px]" data-idx="' + idx + '">' + rptOpts + '</select>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex items-center gap-1.5">' +
+          '<input type="number" class="slot-murid w-14 text-center rounded-lg border border-slate-300 px-1.5 py-1 text-xs" data-idx="' + idx + '" value="' + murid + '" title="Bilangan Murid" />' +
+          '<select class="slot-baris rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white" data-idx="' + idx + '">' +
+            HARI_LIST.map(function(h, bi) {
+              return '<option value="' + bi + '"' + (bi === baris ? ' selected' : '') + '>Baris ' + (bi + 1) + ' (' + h + ')</option>';
+            }).join("") +
+          '</select>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    // Set nilai RPT & simpan perubahan segera
+    box.querySelectorAll(".slot-rpt").forEach(function(sel) {
+      var i = parseInt(sel.getAttribute("data-idx"), 10);
+      sel.value = slots[i].rptId || "";
+      sel.addEventListener("change", function() { slots[i].rptId = sel.value; simpanJadual(); });
+    });
+    box.querySelectorAll(".slot-masa").forEach(function(inp) {
+      var i = parseInt(inp.getAttribute("data-idx"), 10);
+      inp.addEventListener("change", function() { slots[i].masa = inp.value.trim(); simpanJadual(); });
+    });
+    box.querySelectorAll(".slot-murid").forEach(function(inp) {
+      var i = parseInt(inp.getAttribute("data-idx"), 10);
+      inp.addEventListener("change", function() { slots[i].murid = parseInt(inp.value, 10) || 20; simpanJadual(); });
+    });
+    box.querySelectorAll(".slot-baris").forEach(function(sel) {
+      var i = parseInt(sel.getAttribute("data-idx"), 10);
+      sel.addEventListener("change", function() { slots[i].baris = parseInt(sel.value, 10); simpanJadual(); });
+    });
+  }
+
+  function renderModalJadual() {
+    var tabs = $("ttDayTabs");
+    tabs.innerHTML = HARI_LIST.map(function(h) {
+      var cnt = (jadualWaktu[h] || []).length;
+      var active = h === activeTtDay;
+      return '<button data-day="' + h + '" class="tt-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold ' +
+        (active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' +
+        h + ' (' + cnt + ')</button>';
+    }).join("");
+    tabs.querySelectorAll(".tt-tab-btn").forEach(function(b) {
+      b.addEventListener("click", function() { activeTtDay = b.getAttribute("data-day"); renderModalJadual(); });
+    });
+
+    var list = $("ttDaySlotList");
+    var slots = jadualWaktu[activeTtDay] || [];
+    if (!slots.length) {
+      list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-300 rounded-xl">Tiada slot pada hari ' + activeTtDay + '.</div>';
+      return;
+    }
+    list.innerHTML = slots.map(function(s, i) {
+      return '<div class="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs">' +
+        '<input data-i="' + i + '" data-f="masa" value="' + escHtml(s.masa) + '" placeholder="07:30 - 08:30" class="tt-inp col-span-6 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-1 bg-white" />' +
+        '<input data-i="' + i + '" data-f="subjek" value="' + escHtml(s.subjek) + '" placeholder="Subjek" class="tt-inp col-span-6 sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1 bg-white font-semibold" />' +
+        '<input data-i="' + i + '" data-f="kelas" value="' + escHtml(s.kelas) + '" placeholder="Tahun 2" class="tt-inp col-span-4 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-1 bg-white" />' +
+        '<select data-i="' + i + '" data-f="kurikulum" class="tt-inp col-span-4 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-1 bg-white">' +
+          '<option value="KSSR"' + (s.kurikulum === "KSSR" ? " selected" : "") + '>KSSR</option>' +
+          '<option value="KP2027"' + (s.kurikulum === "KP2027" ? " selected" : "") + '>KP2027</option>' +
+        '</select>' +
+        '<select data-i="' + i + '" data-f="bahasa" class="tt-inp col-span-3 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-1 bg-white">' +
+          '<option value="MS"' + (s.bahasa === "MS" ? " selected" : "") + '>MS</option>' +
+          '<option value="EN"' + (s.bahasa === "EN" ? " selected" : "") + '>EN</option>' +
+          '<option value="AR"' + (s.bahasa === "AR" ? " selected" : "") + '>AR</option>' +
+          '<option value="BKD"' + (s.bahasa === "BKD" ? " selected" : "") + '>BKD</option>' +
+        '</select>' +
+        '<button data-i="' + i + '" class="tt-del col-span-1 text-rose-600 hover:bg-rose-100 rounded-lg py-1 font-bold">✕</button>' +
+      '</div>';
+    }).join("");
+
+    list.querySelectorAll(".tt-inp").forEach(function(el) {
+      el.addEventListener("change", function() {
+        var idx = parseInt(el.getAttribute("data-i"), 10);
+        var f = el.getAttribute("data-f");
+        jadualWaktu[activeTtDay][idx][f] = el.value.trim();
+        simpanJadual();
+        renderJadualHarian();
+      });
+    });
+    list.querySelectorAll(".tt-del").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var idx = parseInt(btn.getAttribute("data-i"), 10);
+        jadualWaktu[activeTtDay].splice(idx, 1);
+        simpanJadual();
+        renderModalJadual();
+        renderJadualHarian();
+      });
+    });
+  }
+
+  // Utiliti Masa & Semakan Imbasan Jadual
+  function masaKeMinit(mStr) {
+    var m = String(mStr || "").match(/(\d{1,2})[:\.](\d{2})/);
+    if (!m) return null;
+    var h = parseInt(m[1], 10), min = parseInt(m[2], 10);
+    if (h >= 1 && h <= 6) h += 12; // 01:00 -> 13:00 untuk sekolah
+    return h * 60 + min;
+  }
+
+  function pecahJulatMasa(masaStr) {
+    var parts = String(masaStr || "").split(/[\-–to]+/i);
+    if (parts.length < 2) return null;
+    var s = masaKeMinit(parts[0]), e = masaKeMinit(parts[1]);
+    if (s == null || e == null) return null;
+    return { start: s, end: e, dur: e - s, startStr: parts[0].trim().replace(".", ":"), endStr: parts[1].trim().replace(".", ":") };
+  }
+
+  function renderSemakanImbasan() {
+    $("scanReviewSection").classList.remove("hidden");
+    $("btnConfirmScanSave").classList.remove("hidden");
+
+    var hdrEl = $("scanDetectedHeaders");
+    hdrEl.innerHTML = scanDetectedTimes.length
+      ? scanDetectedTimes.map(function(t) { return '<span class="px-2 py-0.5 rounded bg-white border border-blue-200 font-mono">' + escHtml(t) + '</span>'; }).join("")
+      : '<span class="italic text-slate-500">Tiada kepala masa berasingan dikesan — semak masa di jadual bawah.</span>';
+
+    var tbody = $("scanPreviewBody");
+    tbody.innerHTML = scanDraftSlots.map(function(s, i) {
+      var rng = pecahJulatMasa(s.masa);
+      var warns = [];
+      if (rng && rng.dur > 0 && rng.dur <= 30) warns.push("⚠️ 30 minit — semak jika waktu berkembar");
+      // Semak pertindihan masa pada hari sama
+      if (rng) {
+        for (var j = 0; j < scanDraftSlots.length; j++) {
+          if (i === j || scanDraftSlots[j].hari !== s.hari) continue;
+          var r2 = pecahJulatMasa(scanDraftSlots[j].masa);
+          if (r2 && rng.start < r2.end && rng.end > r2.start) {
+            warns.push("⚠️ Masa bertindih");
+            break;
+          }
+        }
+      }
+      return '<tr>' +
+        '<td class="p-1.5"><select data-i="' + i + '" data-f="hari" class="sc-inp border border-slate-300 rounded px-1.5 py-1 text-xs">' +
+          HARI_LIST.map(function(h) { return '<option value="' + h + '"' + (h === s.hari ? " selected" : "") + '>' + h + '</option>'; }).join("") +
+        '</select></td>' +
+        '<td class="p-1.5"><input data-i="' + i + '" data-f="masa" value="' + escHtml(s.masa) + '" class="sc-inp w-28 border border-slate-300 rounded px-1.5 py-1 text-xs font-mono" /></td>' +
+        '<td class="p-1.5"><input data-i="' + i + '" data-f="subjek" value="' + escHtml(s.subjek) + '" class="sc-inp w-36 border border-slate-300 rounded px-1.5 py-1 text-xs font-semibold" /></td>' +
+        '<td class="p-1.5"><input data-i="' + i + '" data-f="kelas" value="' + escHtml(s.kelas) + '" class="sc-inp w-24 border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>' +
+        '<td class="p-1.5"><select data-i="' + i + '" data-f="kurikulum" class="sc-inp border border-slate-300 rounded px-1.5 py-1 text-xs"><option value="KSSR"' + (s.kurikulum === "KSSR" ? " selected" : "") + '>KSSR</option><option value="KP2027"' + (s.kurikulum === "KP2027" ? " selected" : "") + '>KP2027</option></select></td>' +
+        '<td class="p-1.5"><select data-i="' + i + '" data-f="bahasa" class="sc-inp border border-slate-300 rounded px-1.5 py-1 text-xs"><option value="MS"' + (s.bahasa === "MS" ? " selected" : "") + '>MS</option><option value="EN"' + (s.bahasa === "EN" ? " selected" : "") + '>EN</option><option value="AR"' + (s.bahasa === "AR" ? " selected" : "") + '>AR</option><option value="BKD"' + (s.bahasa === "BKD" ? " selected" : "") + '>BKD</option></select></td>' +
+        '<td class="p-1.5 text-[11px] text-amber-700 font-medium">' + (warns.length ? warns.join("<br>") : '<span class="text-emerald-700">✓ OK</span>') + '</td>' +
+        '<td class="p-1.5 text-center"><button data-i="' + i + '" class="sc-del text-rose-600 font-bold px-2 py-0.5 hover:bg-rose-50 rounded">✕</button></td>' +
+      '</tr>';
+    }).join("");
+
+    tbody.querySelectorAll(".sc-inp").forEach(function(el) {
+      el.addEventListener("change", function() {
+        var idx = parseInt(el.getAttribute("data-i"), 10);
+        scanDraftSlots[idx][el.getAttribute("data-f")] = el.value.trim();
+        renderSemakanImbasan();
+      });
+    });
+    tbody.querySelectorAll(".sc-del").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        scanDraftSlots.splice(parseInt(btn.getAttribute("data-i"), 10), 1);
+        renderSemakanImbasan();
+      });
+    });
+  }
+
+  function autoGabungSlotBerturutan() {
+    var out = [];
+    HARI_LIST.forEach(function(hari) {
+      var list = scanDraftSlots.filter(function(s) { return s.hari === hari; });
+      list.sort(function(a, b) {
+        var ra = pecahJulatMasa(a.masa), rb = pecahJulatMasa(b.masa);
+        return (ra ? ra.start : 0) - (rb ? rb.start : 0);
+      });
+      for (var i = 0; i < list.length; i++) {
+        var cur = Object.assign({}, list[i]);
+        while (i + 1 < list.length) {
+          var nxt = list[i + 1];
+          var rc = pecahJulatMasa(cur.masa), rn = pecahJulatMasa(nxt.masa);
+          if (rc && rn && rc.end === rn.start && cur.subjek.toLowerCase() === nxt.subjek.toLowerCase() && cur.kelas.toLowerCase() === nxt.kelas.toLowerCase()) {
+            cur.masa = rc.startStr + " - " + rn.endStr;
+            i++;
+          } else {
+            break;
+          }
+        }
+        out.push(cur);
+      }
+    });
+    scanDraftSlots = out;
+    renderSemakanImbasan();
+    showToast("🔗 Waktu berturutan untuk subjek & kelas sama telah digabungkan.", "ok");
+  }
+
+  async function imbasJadualAI() {
+    var file = $("scanFileInput").files[0];
+    if (!file) { showToast("Sila pilih fail jadual waktu terlebih dahulu.", "warn"); return; }
+    var filterGuru = ($("scanTeacherFilter").value || "").trim();
+    var statusEl = $("scanStatusMsg");
+    statusEl.textContent = "⏳ Menukar fail kepada imej beresolusi tinggi (skala 2.5x)...";
+
+    try {
+      var parts = [];
+      var fname = file.name.toLowerCase();
+      if (fname.endsWith(".pdf")) {
+        var buf = await file.arrayBuffer();
+        var pdf = await pdfjsLib.getDocument({ data: buf, verbosity: 0 }).promise;
+        var maxPages = Math.min(pdf.numPages, 3);
+        for (var p = 1; p <= maxPages; p++) {
+          var page = await pdf.getPage(p);
+          var vp = page.getViewport({ scale: 2.5 });
+          var canvas = document.createElement("canvas");
+          canvas.width = vp.width;
+          canvas.height = vp.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+          var b64 = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
+          parts.push({ inlineData: { mimeType: "image/jpeg", data: b64 } });
+        }
+      } else if (file.type.startsWith("image/")) {
+        var dataUrl = await new Promise(function(res) {
+          var fr = new FileReader();
+          fr.onload = function() { res(fr.result); };
+          fr.readAsDataURL(file);
+        });
+        parts.push({ inlineData: { mimeType: file.type, data: dataUrl.split(",")[1] } });
+      } else if (fname.endsWith(".docx")) {
+        var teksDocx = await ekstrakTeksFail(file);
+        parts.push({ text: "TEKS JADUAL WAKTU (.docx):\n" + teksDocx });
+      } else {
+        throw new Error("Format tidak disokong.");
+      }
+
+      statusEl.textContent = "⏳ Menjalankan analisis 2-Fasa AI Vision (" + dapatkanModelAktif() + ")...";
+      var prompt = "Anda ialah pakar analisis jadual waktu sekolah Malaysia. Jalankan pemetaan grid 2-Fasa:\n" +
+        "FASA 1: Kenal pasti SEMUA kepala lajur masa dari kiri ke kanan (termasuk PERHIMPUNAN dan REHAT).\n" +
+        "FASA 2: Bagi setiap hari (Isnin hingga Jumaat), petakan setiap sel subjek dengan teliti termasuk sel kosong dan sel bergabung (waktu berkembar 60/90 minit).\n" +
+        (filterGuru ? ("PENTING: Tapis HANYA slot bagi guru '" + filterGuru + "'.\n") : "") +
+        "Abaikan REHAT, PERHIMPUNAN, dan sel kosong.\n" +
+        "Kembangkan singkatan subjek Malaysia (BM->Bahasa Melayu, BI->Bahasa Inggeris, MT/M3->Matematik, SN->Sains, PI->Pendidikan Islam, PM->Pendidikan Moral, BA->Bahasa Arab, BKD->Bahasa Kadazan Dusun, PSV->Pendidikan Seni Visual, MZ->Pendidikan Muzik, PJPK->Pendidikan Jasmani & Kesihatan, RBT->Reka Bentuk dan Teknologi, SEJ->Sejarah).\n" +
+        "Pulangkan HANYA JSON sah dalam format ini:\n" +
+        '{ "headers": ["07:30 - 08:00", "08:00 - 08:30"], "slots": [ { "hari": "Isnin", "masa": "08:00 - 09:00", "subjek": "Bahasa Melayu", "kelas": "Tahun 2" } ] }';
+
+      parts.push({ text: prompt });
+      var raw = await panggilGeminiAPI(parts, true);
+      var parsed = parseJsonSelamat(raw);
+      scanDetectedTimes = Array.isArray(parsed.headers) ? parsed.headers : [];
+      scanDraftSlots = (Array.isArray(parsed.slots) ? parsed.slots : []).map(function(s) {
+        var info = kembangSubjek(s.subjek);
+        return {
+          hari: HARI_LIST.indexOf(s.hari) >= 0 ? s.hari : "Isnin",
+          masa: String(s.masa || "").trim(),
+          subjek: info.nama,
+          kelas: String(s.kelas || "Tahun 1").trim(),
+          kurikulum: info.kurikulum,
+          bahasa: info.bahasa
+        };
+      });
+      statusEl.textContent = "✅ Selesai! " + scanDraftSlots.length + " slot dikesan. Sila semak di bawah.";
+      renderSemakanImbasan();
+    } catch (err) {
+      statusEl.textContent = "❌ Ralat: " + err.message;
+      showToast("❌ " + err.message, "error");
+    }
+  }
+
+  async function imbasJadualOffline() {
+    var file = $("scanFileInput").files[0];
+    if (!file) { showToast("Sila pilih fail .docx atau .pdf terlebih dahulu.", "warn"); return; }
+    var statusEl = $("scanStatusMsg");
+    var fname = file.name.toLowerCase();
+    statusEl.textContent = "⏳ Mengekstrak struktur jadual secara Offline...";
+
+    try {
+      var slotsOut = [];
+      var headersOut = [];
+      if (fname.endsWith(".docx")) {
+        var zip = await JSZip.loadAsync(await file.arrayBuffer());
+        var xmlStr = await zip.file("word/document.xml").async("string");
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(xmlStr, "application/xml");
+        var tables = doc.getElementsByTagName("w:tbl");
+        for (var t = 0; t < tables.length; t++) {
+          var trs = tables[t].getElementsByTagName("w:tr");
+          var grid = [];
+          for (var r = 0; r < trs.length; r++) {
+            var rowCells = [];
+            var tcs = trs[r].getElementsByTagName("w:tc");
+            for (var c = 0; c < tcs.length; c++) {
+              var spanEl = tcs[c].getElementsByTagName("w:gridSpan")[0];
+              var span = spanEl ? parseInt(spanEl.getAttribute("w:val") || "1", 10) : 1;
+              var txt = (tcs[c].textContent || "").replace(/\s+/g, " ").trim();
+              rowCells.push({ text: txt, span: span });
+            }
+            grid.push(rowCells);
+          }
+          // Cari baris kepala masa
+          var timeCols = [];
+          for (var r0 = 0; r0 < Math.min(3, grid.length); r0++) {
+            var flat = [];
+            grid[r0].forEach(function(cell) {
+              for (var s = 0; s < cell.span; s++) flat.push(cell.text);
+            });
+            var timeHits = flat.filter(function(x) { return /\d{1,2}[:\.]\d{2}/.test(x); });
+            if (timeHits.length >= 3) { timeCols = flat; headersOut = timeHits; break; }
+          }
+          // Peta baris hari
+          grid.forEach(function(row) {
+            if (!row.length) return;
+            var dayMatch = HARI_LIST.find(function(h) { return row[0].text.toLowerCase().indexOf(h.toLowerCase()) >= 0; });
+            if (!dayMatch) return;
+            var colIdx = 0;
+            row.forEach(function(cell, ci) {
+              if (ci > 0 && cell.text && !/rehat|perhimpunan/i.test(cell.text)) {
+                var startT = timeCols[colIdx] || "";
+                var endT = timeCols[colIdx + cell.span - 1] || startT;
+                var m1 = pecahJulatMasa(startT), m2 = pecahJulatMasa(endT);
+                var masa = (m1 && m2) ? (m1.startStr + " - " + m2.endStr) : (startT || "08:00 - 09:00");
+                var klsM = cell.text.match(/(?:Tahun|Thn|T|Darjah)\s*\d\s*[A-Za-z]*|\b\d\s*[A-Z][a-z]+\b/i);
+                var kelas = klsM ? klsM[0].trim() : "Tahun 1";
+                var subjRaw = cell.text.replace(kelas, "").trim();
+                var info = kembangSubjek(subjRaw.split(/\s+/)[0] || subjRaw);
+                slotsOut.push({ hari: dayMatch, masa: masa, subjek: info.nama, kelas: kelas, kurikulum: info.kurikulum, bahasa: info.bahasa });
+              }
+              colIdx += cell.span;
+            });
+          });
+        }
+      } else if (fname.endsWith(".pdf")) {
+        var teks = await ekstrakTeksFail(file);
+        var lines = teks.split("\n");
+        var curDay = null;
+        lines.forEach(function(ln) {
+          var dm = HARI_LIST.find(function(h) { return new RegExp("\\b" + h + "\\b", "i").test(ln); });
+          if (dm) curDay = dm;
+          var tm = ln.match(/(\d{1,2}[:\.]\d{2}\s*[\-–]\s*\d{1,2}[:\.]\d{2})/);
+          if (tm) headersOut.push(tm[1]);
+          if (curDay && tm && !/rehat|perhimpunan/i.test(ln)) {
+            var rest = ln.replace(tm[1], "").replace(new RegExp(curDay, "i"), "").trim();
+            var klsM = rest.match(/(?:Tahun|Thn|T)\s*\d\s*[A-Za-z]*/i);
+            var kelas = klsM ? klsM[0].trim() : "Tahun 1";
+            var subjRaw = rest.replace(kelas, "").trim().split(/\s+/)[0] || "BM";
+            var info = kembangSubjek(subjRaw);
+            slotsOut.push({ hari: curDay, masa: tm[1].replace(/\./g, ":"), subjek: info.nama, kelas: kelas, kurikulum: info.kurikulum, bahasa: info.bahasa });
+          }
+        });
+      } else {
+        throw new Error("Mod Offline menyokong fail .docx dan .pdf. Untuk gambar, sila guna Imbas AI Vision.");
+      }
+
+      scanDetectedTimes = Array.from(new Set(headersOut)).slice(0, 14);
+      scanDraftSlots = slotsOut;
+      statusEl.textContent = "✅ Ekstrak Offline selesai (" + slotsOut.length + " slot). Sila semak di bawah.";
+      renderSemakanImbasan();
+    } catch (err) {
+      statusEl.textContent = "❌ Ralat Offline: " + err.message;
+      showToast("❌ " + err.message, "error");
+    }
+  }
+
+  // ==================== 8. PENJANAAN RPH (OFFLINE & AI) ====================
+  function binaRphOffline(slot, hari, tarikhISO, minggu, rptRow) {
+    var lang = slot.bahasa || "MS";
+    var tema = (rptRow && rptRow.tema) ? rptRow.tema : "Tema Mengikut RPT Minggu " + minggu;
+    var topik = (rptRow && rptRow.topik) ? rptRow.topik : ("Tajuk PdP " + slot.subjek + " (Minggu " + minggu + ")");
+    var sk = (rptRow && rptRow.sk) ? rptRow.sk : "Rujuk DSKP " + slot.subjek + " " + slot.kelas;
+    var sp = (rptRow && rptRow.sp) ? rptRow.sp : "Rujuk DSKP Minggu " + minggu;
+    var bbm = (rptRow && rptRow.bbm) ? rptRow.bbm : "Buku Teks, Buku Aktiviti, Kad Imbasan / Lembaran Kerja";
+
+    var obj, kk, akt, emk;
+    if (lang === "EN") {
+      obj = [
+        "By the end of the lesson, pupils will be able to understand and apply " + topik + " correctly.",
+        "Pupils will be able to complete at least 4 out of 5 guided exercises accurately."
+      ];
+      kk = [
+        "Pupils can state key vocabulary/concepts related to " + topik + ".",
+        "Pupils can participate actively in pair/group tasks."
+      ];
+      akt = [
+        "1. Set Induction (5 min): Teacher displays stimulus/pictures related to " + topik + " and elicits pupils' prior knowledge.",
+        "2. Development (20 min): Teacher explains " + sp + " using " + bbm + ". Pupils work in pairs/groups to complete structured tasks (PAK-21).",
+        "3. Practice & Assessment (25 min): Pupils complete individual exercises while teacher facilitates and assesses PBD.",
+        "4. Closure (10 min): Pupils summarize key learning points and reflect on the lesson."
+      ];
+      emk = "Language, Values (Cooperation), HOTS (Application), PBD (Observation & Written Task)";
+    } else if (lang === "AR") {
+      obj = [
+        "في نهاية الدرس، يتمكن التلاميذ من قراءة وفهم " + topik + " قراءة صحيحة.",
+        "يتمكن التلاميذ من الإجابة عن التدريبات الموجهة بدقة."
+      ];
+      kk = ["ينطق التلاميذ الكلمات الأساسية نطقاً صحيحاً.", "يشارك التلاميذ في الأنشطة الجماعية بنشاط."];
+      akt = [
+        "1. المقدمة (5 دقائق): يعرض المعلم صوراً متعلقة بالموضوع لتحفيز التلاميذ.",
+        "2. العرض والشرح (20 دقيقة): يشرح المعلم المحتوى (" + sp + ") باستخدام " + bbm + ".",
+        "3. التدريب والتقويم (25 دقيقة): يؤدي التلاميذ التدريبات الفردية والجماعية بإشراف المعلم.",
+        "4. الخاتمة (10 دقائق): يلخص التلاميذ ما تعلموه اليوم."
+      ];
+      emk = "اللغة، القيم النبيلة، مهارات التفكير العليا (KBAT)، التقييم الصفي (PBD)";
+    } else if (lang === "BKD") {
+      obj = [
+        "Id kolimpupuson do pambalajalan, kaanu o tangaanak do mambasa om morotian do " + topik + " miampai kotunud.",
+        "Kaanu o tangaanak do momonsoi latihan miampai kopio."
+      ];
+      kk = ["Kaanu tangaanak do mongoroit boros tapangkal.", "Mampayat tangaanak id aktiviti tinimungan."];
+      akt = [
+        "1. Kopotimpuunan (5 minit): Popokito o mongingia' do gambal kokomoi " + topik + ".",
+        "2. Koburuon (20 minit): Monuduk o mongingia' do " + sp + " momoguno " + bbm + ".",
+        "3. Aktiviti & PBD (25 minit): Momonsoi latihan o tangaanak miampai tapanai do mongingia'.",
+        "4. Pomupusan (10 minit): Mongimpupus o tangaanak do pambalajalan tadau diti."
+      ];
+      emk = "Boros, Kowoowoyoon Osonong, KBAT, PBD (Ponoriukan & Latihan)";
+    } else {
+      obj = [
+        "Pada akhir PdP, murid dapat memahami dan menguasai kemahiran berkaitan " + topik + " berdasarkan SP " + sp + " dengan betul.",
+        "Murid dapat melengkapkan sekurang-kurangnya 4 daripada 5 soalan latihan/tugasan berpandu dengan tepat."
+      ];
+      kk = [
+        "Murid dapat menyatakan sekurang-kurangnya 2 isi penting berkaitan " + topik + ".",
+        "Murid dapat melibatkan diri secara aktif dalam aktiviti perbincangan kumpulan (PAK-21)."
+      ];
+      akt = [
+        "1. Permulaan / Set Induksi (5 minit): Guru mengaitkan pengetahuan sedia ada murid dengan " + topik + " melalui soal jawab ringkas.",
+        "2. Perkembangan (20 minit): Guru menerangkan konsep dan membimbing murid berdasarkan " + sp + " menggunakan " + bbm + ". Murid menjalankan aktiviti berkumpulan (PAK-21).",
+        "3. Pengukuhan & Pentaksiran (25 minit): Murid melengkapkan latihan individu/lembaran kerja manakala guru membuat bimbingan berfokus dan mentaksir PBD.",
+        "4. Penutup (10 minit): Guru dan murid merumuskan isi pelajaran serta penerapan nilai murni."
+      ];
+      emk = (slot.kurikulum === "KP2027" ? "KP2027 • Pembentukan Karakter, " : "") + "Bahasa, Nilai Murni (Kerjasama), KBAT (Mengaplikasi), PBD (Pemerhatian & Lisan/Bertulis)";
+    }
+
+    var bil = slot.murid || 20;
+    return {
+      id: uid("rph"),
+      minggu: minggu,
+      tarikh: tarikhISO,
+      hari: hari,
+      masa: slot.masa,
+      subjek: slot.subjek,
+      kelas: slot.kelas,
+      kurikulum: slot.kurikulum || "KSSR",
+      bahasa: lang,
+      guru: $("namaGuru").value.trim(),
+      sekolah: $("namaSekolah").value.trim(),
+      tema: tema,
+      topik: topik,
+      sk: sk,
+      sp: sp,
+      objektif: obj,
+      kriteria: kk,
+      aktiviti: akt,
+      bbm: bbm,
+      emk: emk,
+      refleksi: { jumlah: bil, capai: bil, bimbingan: 0, catatan: "" }
+    };
+  }
+
+  async function binaRphAI(slot, hari, tarikhISO, minggu, rptRow) {
+    var langMap = { MS: "Bahasa Melayu", EN: "English", AR: "Bahasa Arab", BKD: "Bahasa Kadazan Dusun" };
+    var prompt = "Jana satu RPH lengkap dalam bahasa " + (langMap[slot.bahasa] || "Bahasa Melayu") + " mengikut format KPM (" + (slot.kurikulum || "KSSR") + ").\n" +
+      "Maklumat:\n" +
+      "- Subjek: " + slot.subjek + " | Kelas: " + slot.kelas + " | Masa: " + slot.masa + " | Minggu: " + minggu + "\n" +
+      "- Tema/Unit: " + (rptRow && rptRow.tema ? rptRow.tema : "(cadangkan sesuai)") + "\n" +
+      "- Topik: " + (rptRow && rptRow.topik ? rptRow.topik : "(cadangkan sesuai)") + "\n" +
+      "- SK: " + (rptRow && rptRow.sk ? rptRow.sk : "(cadangkan sesuai)") + "\n" +
+      "- SP: " + (rptRow && rptRow.sp ? rptRow.sp : "(cadangkan sesuai)") + "\n" +
+      "- BBM: " + (rptRow && rptRow.bbm ? rptRow.bbm : "Buku Teks & Lembaran Kerja") + "\n\n" +
+      "Pulangkan HANYA JSON sah:\n" +
+      '{ "tema": "", "topik": "", "sk": "", "sp": "", "objektif": ["..."], "kriteria": ["..."], "aktiviti": ["1. ...", "2. ...", "3. ...", "4. ..."], "bbm": "", "emk": "" }';
+
+    var raw = await panggilGeminiAPI([{ text: prompt }], true);
+    var p = parseJsonSelamat(raw);
+    var base = binaRphOffline(slot, hari, tarikhISO, minggu, rptRow);
+    base.tema = p.tema || base.tema;
+    base.topik = p.topik || base.topik;
+    base.sk = p.sk || base.sk;
+    base.sp = p.sp || base.sp;
+    base.objektif = Array.isArray(p.objektif) && p.objektif.length ? p.objektif : base.objektif;
+    base.kriteria = Array.isArray(p.kriteria) && p.kriteria.length ? p.kriteria : base.kriteria;
+    base.aktiviti = Array.isArray(p.aktiviti) && p.aktiviti.length ? p.aktiviti : base.aktiviti;
+    base.bbm = p.bbm || base.bbm;
+    base.emk = p.emk || base.emk;
+    return base;
+  }
+
+  function dapatkanBarisRpt(slot, minggu, hariIdx) {
+    if (!slot.rptId) return null;
+    var rpt = senaraiRpt.find(function(r) { return r.id === slot.rptId; });
+    if (!rpt) return null;
+    var bIdx = (slot.baris != null) ? slot.baris : hariIdx;
+    if (rpt.indeksMinggu && rpt.indeksMinggu[minggu] && rpt.indeksMinggu[minggu][bIdx]) {
+      return rpt.indeksMinggu[minggu][bIdx];
+    }
+    var off = ekstrakLajurOffline(rpt.teksPenuh, minggu);
+    return (off && off.rows && off.rows[bIdx]) ? off.rows[bIdx] : null;
+  }
+
+  async function janaRphUntukHari(hari, tarikhISO, minggu, onlyChecked) {
+    var slots = jadualWaktu[hari] || [];
+    if (!slots.length) return 0;
+    var mod = dapatkanModEnjin();
+    var hariIdx = Math.max(0, HARI_LIST.indexOf(hari));
+    var checks = onlyChecked ? Array.from(document.querySelectorAll(".slot-check")) : null;
+    var count = 0;
+
+    for (var i = 0; i < slots.length; i++) {
+      if (onlyChecked && checks && checks[i] && !checks[i].checked) continue;
+      var slot = slots[i];
+      var rptRow = dapatkanBarisRpt(slot, minggu, hariIdx);
+      $("genProgressText").textContent = "⏳ Menjana " + hari + " — " + slot.subjek + " (" + slot.kelas + ")...";
+      var rph;
+      if (mod === "ai" && ($("apiKey").value || "").trim()) {
+        rph = await binaRphAI(slot, hari, tarikhISO, minggu, rptRow);
+      } else {
+        rph = binaRphOffline(slot, hari, tarikhISO, minggu, rptRow);
+      }
+      senaraiRph.unshift(rph);
+      count++;
+    }
+    simpanSenaraiRph();
+    return count;
+  }
+
+  // ==================== 9. PAPARAN RPH, REFLEKSI & EKSPORT WORD ====================
+  function renderFilterMinggu() {
+    var sel = $("filterMingguSelect");
+    var cur = sel.value || "ALL";
+    var weeks = Array.from(new Set(senaraiRph.map(function(r) { return r.minggu; }))).sort(function(a, b) { return a - b; });
+    sel.innerHTML = '<option value="ALL">Semua Minggu (' + senaraiRph.length + ')</option>' +
+      weeks.map(function(w) { return '<option value="' + w + '">Minggu ' + w + '</option>'; }).join("");
+    if (cur === "ALL" || weeks.indexOf(parseInt(cur, 10)) >= 0) sel.value = cur;
+  }
+
+  function renderSenaraiRph() {
+    renderFilterMinggu();
+    $("rphCountBadge").textContent = senaraiRph.length;
+    var filterVal = $("filterMingguSelect").value;
+    var list = filterVal === "ALL" ? senaraiRph : senaraiRph.filter(function(r) { return String(r.minggu) === String(filterVal); });
+
+    var box = $("rphOutputList");
+    if (!list.length) {
+      box.innerHTML = '<div class="no-print bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">Tiada RPH untuk paparan ini.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function(r) {
+      var ref = r.refleksi || { jumlah: 20, capai: 20, bimbingan: 0, catatan: "" };
+      var refAuto = ref.capai + "/" + ref.jumlah + " orang murid mencapai objektif PdP. " +
+        (ref.bimbingan > 0 ? (ref.bimbingan + " orang murid diberikan bimbingan susulan.") : "Semua murid menguasai dengan baik.");
+
+      return '<article class="rph-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">' +
+        '<div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">' +
+          '<div>' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold">MINGGU ' + r.minggu + '</span>' +
+              '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">' + escHtml(r.kurikulum) + '</span>' +
+              '<h3 class="text-sm font-bold text-slate-900">' + escHtml(r.subjek) + ' — ' + escHtml(r.kelas) + '</h3>' +
+            '</div>' +
+            '<p class="text-xs text-slate-500 mt-1">' + escHtml(r.hari) + ', ' + escHtml(formatTarikhMY(r.tarikh)) + ' • Masa: ' + escHtml(r.masa) +
+              (r.guru ? (' • Guru: ' + escHtml(r.guru)) : '') + (r.sekolah ? (' • ' + escHtml(r.sekolah)) : '') + '</p>' +
+          '</div>' +
+          '<div class="no-print flex flex-wrap gap-1.5">' +
+            '<button data-act="edit" data-id="' + r.id + '" class="rph-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">✏️ Sunting</button>' +
+            '<button data-act="pbd" data-id="' + r.id + '" class="rph-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200">📝 Lembaran Kerja PBD</button>' +
+            '<button data-act="del" data-id="' + r.id + '" class="rph-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700">🗑️</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<table class="rph-table w-full text-xs border-collapse">' +
+          '<tr><th class="w-40">Tema / Unit</th><td>' + escHtml(r.tema) + '</td></tr>' +
+          '<tr><th>Tajuk / Topik</th><td class="font-semibold">' + escHtml(r.topik) + '</td></tr>' +
+          '<tr><th>Standard Kandungan</th><td>' + escHtml(r.sk) + '</td></tr>' +
+          '<tr><th>Standard Pembelajaran</th><td>' + escHtml(r.sp) + '</td></tr>' +
+          '<tr><th>Objektif Pembelajaran</th><td><ul class="list-disc pl-4 space-y-0.5">' + (r.objektif || []).map(function(o) { return '<li>' + escHtml(o) + '</li>'; }).join("") + '</ul></td></tr>' +
+          '<tr><th>Kriteria Kejayaan</th><td><ul class="list-disc pl-4 space-y-0.5">' + (r.kriteria || []).map(function(k) { return '<li>' + escHtml(k) + '</li>'; }).join("") + '</ul></td></tr>' +
+          '<tr><th>Aktiviti PdP</th><td><div class="space-y-1">' + (r.aktiviti || []).map(function(a) { return '<div>' + escHtml(a) + '</div>'; }).join("") + '</div></td></tr>' +
+          '<tr><th>BBM</th><td>' + escHtml(r.bbm) + '</td></tr>' +
+          '<tr><th>EMK / Nilai / KBAT / PBD</th><td>' + escHtml(r.emk) + '</td></tr>' +
+          '<tr><th>Refleksi</th><td>' +
+            '<div class="font-medium text-slate-800">' + escHtml(refAuto) + (ref.catatan ? (' ' + escHtml(ref.catatan)) : '') + '</div>' +
+            '<div class="no-print mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2 text-[11px]">' +
+              '<span>Capai:</span><input type="number" min="0" data-id="' + r.id + '" data-rf="capai" value="' + ref.capai + '" class="ref-inp w-14 border border-slate-300 rounded px-1.5 py-0.5 text-center" />' +
+              '<span>/</span><input type="number" min="1" data-id="' + r.id + '" data-rf="jumlah" value="' + ref.jumlah + '" class="ref-inp w-14 border border-slate-300 rounded px-1.5 py-0.5 text-center" />' +
+              '<span>Bimbingan:</span><input type="number" min="0" data-id="' + r.id + '" data-rf="bimbingan" value="' + ref.bimbingan + '" class="ref-inp w-14 border border-slate-300 rounded px-1.5 py-0.5 text-center" />' +
+              '<input type="text" data-id="' + r.id + '" data-rf="catatan" value="' + escHtml(ref.catatan) + '" placeholder="Catatan tambahan refleksi..." class="ref-inp flex-1 min-w-[180px] border border-slate-300 rounded px-2 py-0.5" />' +
+            '</div>' +
+          '</td></tr>' +
+        '</table>' +
+      '</article>';
+    }).join("");
+
+    box.querySelectorAll(".rph-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-id");
+        var act = btn.getAttribute("data-act");
+        if (act === "edit") bukaSuntingRph(id);
+        else if (act === "pbd") janaLembaranKerjaPbd(id);
+        else if (act === "del") {
+          senaraiRph = senaraiRph.filter(function(x) { return x.id !== id; });
+          simpanSenaraiRph();
+          renderSenaraiRph();
+        }
+      });
+    });
+
+    box.querySelectorAll(".ref-inp").forEach(function(inp) {
+      inp.addEventListener("change", function() {
+        var id = inp.getAttribute("data-id");
+        var rf = inp.getAttribute("data-rf");
+        var r = senaraiRph.find(function(x) { return x.id === id; });
+        if (!r) return;
+        if (!r.refleksi) r.refleksi = { jumlah: 20, capai: 20, bimbingan: 0, catatan: "" };
+        if (rf === "catatan") r.refleksi.catatan = inp.value.trim();
+        else {
+          r.refleksi[rf] = Math.max(0, parseInt(inp.value, 10) || 0);
+          if (rf === "capai" && r.refleksi.capai <= r.refleksi.jumlah) {
+            r.refleksi.bimbingan = r.refleksi.jumlah - r.refleksi.capai;
+          }
+        }
+        simpanSenaraiRph();
+        renderSenaraiRph();
+      });
+    });
+  }
+
+  function eksportWordRph() {
+    var filterVal = $("filterMingguSelect").value;
+    var list = filterVal === "ALL" ? senaraiRph : senaraiRph.filter(function(r) { return String(r.minggu) === String(filterVal); });
+    if (!list.length) { showToast("Tiada RPH untuk dieksport.", "warn"); return; }
+
+    var pagesHtml = list.map(function(r, idx) {
+      var ref = r.refleksi || { jumlah: 20, capai: 20, bimbingan: 0, catatan: "" };
+      var refText = ref.capai + "/" + ref.jumlah + " orang murid mencapai objektif PdP. " +
+        (ref.bimbingan > 0 ? (ref.bimbingan + " orang murid diberikan bimbingan susulan. ") : "") + (ref.catatan || "");
+      return '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;' + (idx < list.length - 1 ? 'page-break-after:always;' : '') + '">' +
+        '<h2 style="margin:0 0 4px 0;color:#1e3a8a;">RANCANGAN PENGAJARAN HARIAN (' + escHtml(r.kurikulum) + ')</h2>' +
+        '<p style="margin:0 0 10px 0;font-size:10pt;"><b>Minggu:</b> ' + r.minggu + ' | <b>Tarikh:</b> ' + escHtml(formatTarikhMY(r.tarikh)) + ' (' + escHtml(r.hari) + ') | <b>Masa:</b> ' + escHtml(r.masa) +
+        '<br/><b>Subjek:</b> ' + escHtml(r.subjek) + ' | <b>Kelas:</b> ' + escHtml(r.kelas) + (r.guru ? (' | <b>Guru:</b> ' + escHtml(r.guru)) : '') + (r.sekolah ? (' | <b>Sekolah:</b> ' + escHtml(r.sekolah)) : '') + '</p>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:10.5pt;" border="1" cellpadding="6">' +
+          '<tr><td style="width:28%;background:#f1f5f9;"><b>Tema / Unit</b></td><td>' + escHtml(r.tema) + '</td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>Tajuk / Topik</b></td><td><b>' + escHtml(r.topik) + '</b></td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>Standard Kandungan</b></td><td>' + escHtml(r.sk) + '</td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>Standard Pembelajaran</b></td><td>' + escHtml(r.sp) + '</td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>Objektif Pembelajaran</b></td><td><ul>' + (r.objektif || []).map(function(o) { return '<li>' + escHtml(o) + '</li>'; }).join("") + '</ul></td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>Kriteria Kejayaan</b></td><td><ul>' + (r.kriteria || []).map(function(k) { return '<li>' + escHtml(k) + '</li>'; }).join("") + '</ul></td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>Aktiviti PdP</b></td><td>' + (r.aktiviti || []).map(function(a) { return '<p style="margin:2px 0;">' + escHtml(a) + '</p>'; }).join("") + '</td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>BBM</b></td><td>' + escHtml(r.bbm) + '</td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>EMK / Nilai / KBAT / PBD</b></td><td>' + escHtml(r.emk) + '</td></tr>' +
+          '<tr><td style="background:#f1f5f9;"><b>Refleksi</b></td><td>' + escHtml(refText) + '</td></tr>' +
+        '</table>' +
+      '</div>';
+    }).join("");
+
+    var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>RPH</title></' + 'head><body>' + pagesHtml + '</' + 'body></' + 'html>';
+    var blob = new Blob(["\ufeff", doc], { type: "application/msword" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "RPH_" + (filterVal === "ALL" ? "Semua" : "Minggu_" + filterVal) + "_" + formatTarikhISO(new Date()) + ".doc";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ==================== 10. SUNTING RPH & LEMBARAN KERJA PBD ====================
+  function bukaSuntingRph(id) {
+    var r = senaraiRph.find(function(x) { return x.id === id; });
+    if (!r) return;
+    $("editRphId").value = r.id;
+    $("editTema").value = r.tema || "";
+    $("editTopik").value = r.topik || "";
+    $("editSk").value = r.sk || "";
+    $("editSp").value = r.sp || "";
+    $("editObjektif").value = (r.objektif || []).join("\n");
+    $("editKriteria").value = (r.kriteria || []).join("\n");
+    $("editAktiviti").value = (r.aktiviti || []).join("\n");
+    $("editBbm").value = r.bbm || "";
+    $("editEmk").value = r.emk || "";
+    $("editRphModal").classList.remove("hidden");
+  }
+
+  async function janaLembaranKerjaPbd(rphId) {
+    var rph = senaraiRph.find(function(r) { return r.id === rphId; });
+    if (!rph) return;
+    var modal = $("worksheetModal");
+    var statusEl = $("worksheetStatus");
+    var contentEl = $("worksheetContent");
+    activeWorksheetTitle = "Lembaran_PBD_" + (rph.subjek || "RPH").replace(/\s+/g, "_") + "_M" + (rph.minggu || "1");
+    $("worksheetModalTitle").textContent = "📝 Lembaran Kerja PBD (3 Aras) — " + rph.subjek + " (" + rph.kelas + ")";
+    statusEl.className = "rounded-lg border px-3 py-2 text-xs font-medium bg-blue-50 text-blue-800 border-blue-200";
+    statusEl.textContent = "⏳ Sedang menjana lembaran kerja bertingkat (TP 1-2, TP 3-4, TP 5-6)...";
+    statusEl.classList.remove("hidden");
+    contentEl.innerHTML = "";
+    modal.classList.remove("hidden");
+
+    var mod = dapatkanModEnjin();
+    if (mod === "ai" && ($("apiKey").value || "").trim() && navigator.onLine) {
+      try {
+        var prompt = "Jana satu Lembaran Kerja PBD dalam format HTML bersih (tanpa tag html/head/body/script) berdasarkan RPH ini:\n" +
+          "- Subjek: " + rph.subjek + " | Kelas: " + rph.kelas + " | Bahasa: " + rph.bahasa + "\n" +
+          "- Tema: " + rph.tema + " | Topik: " + rph.topik + "\n- SP: " + rph.sp + "\n\n" +
+          "Sertakan:\n1. Kepala lembaran (Nama Murid, Kelas, Tarikh, Tajuk).\n2. Bahagian A: Aras Rendah (TP 1–2) - 3 soalan mudah.\n3. Bahagian B: Aras Sederhana (TP 3–4) - 3 soalan struktur.\n4. Bahagian C: Aras Tinggi / KBAT (TP 5–6) - 2 soalan penaakulan.\n5. Skema jawapan ringkas guru di bahagian bawah.";
+        var htmlAI = await panggilGeminiAPI([{ text: prompt }], false);
+        htmlAI = htmlAI.replace(/^```(?:html)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        contentEl.innerHTML = htmlAI;
+        statusEl.className = "rounded-lg border px-3 py-2 text-xs font-medium bg-emerald-50 text-emerald-800 border-emerald-200";
+        statusEl.textContent = "✅ Lembaran Kerja PBD dijana oleh AI (" + dapatkanModelAktif() + ").";
+        return;
+      } catch (err) {
+        statusEl.className = "rounded-lg border px-3 py-2 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200";
+        statusEl.textContent = "⚠️ Gagal hubungi AI (" + err.message + "). Memaparkan templat Offline Pintar.";
+      }
+    } else {
+      statusEl.className = "rounded-lg border px-3 py-2 text-xs font-medium bg-emerald-50 text-emerald-800 border-emerald-200";
+      statusEl.textContent = "🛡️ Lembaran Kerja PBD dijana secara Offline Pintar.";
+    }
+
+    contentEl.innerHTML =
+      '<div style="border-bottom:2px solid #1e293b;padding-bottom:8px;margin-bottom:14px;">' +
+        '<h2 style="margin:0;font-size:16px;font-weight:700;">LEMBARAN KERJA PENTAKSIRAN BILIK DARJAH (PBD)</h2>' +
+        '<p style="margin:4px 0 0 0;font-size:12px;"><b>Nama Murid:</b> ____________________________ &nbsp;&nbsp; <b>Kelas:</b> ' + escHtml(rph.kelas) + ' &nbsp;&nbsp; <b>Tarikh:</b> ' + escHtml(formatTarikhMY(rph.tarikh)) + '</p>' +
+        '<p style="margin:4px 0 0 0;font-size:12px;"><b>Subjek:</b> ' + escHtml(rph.subjek) + ' | <b>Tajuk:</b> ' + escHtml(rph.topik) + ' | <b>SP:</b> ' + escHtml(rph.sp) + '</p>' +
+      '</div>' +
+      '<h3 style="font-size:13px;font-weight:700;color:#1e3a8a;">Bahagian A: Aras Rendah (TP 1 – TP 2)</h3>' +
+      '<ol style="font-size:12px;margin-bottom:14px;">' +
+        '<li>Nyatakan satu perkara utama yang kamu pelajari hari ini tentang <b>' + escHtml(rph.topik) + '</b>.<br/>Jawapan: _______________________________________________________</li>' +
+        '<li>Padankan atau gariskan kata kunci yang berkaitan dengan <b>' + escHtml(rph.tema) + '</b>.<br/>Jawapan: _______________________________________________________</li>' +
+        '<li>Lengkapkan maklumat asas berdasarkan ' + escHtml(rph.bbm) + '.<br/>Jawapan: _______________________________________________________</li>' +
+      '</ol>' +
+      '<h3 style="font-size:13px;font-weight:700;color:#1e3a8a;">Bahagian B: Aras Sederhana (TP 3 – TP 4)</h3>' +
+      '<ol style="font-size:12px;margin-bottom:14px;">' +
+        '<li>Jelaskan dengan ringkas maksud atau langkah penting bagi <b>' + escHtml(rph.topik) + '</b>.<br/>Jawapan: _______________________________________________________</li>' +
+        '<li>Berikan dua contoh penggunaan yang betul dalam kehidupan seharian.<br/>Jawapan: _______________________________________________________</li>' +
+      '</ol>' +
+      '<h3 style="font-size:13px;font-weight:700;color:#1e3a8a;">Bahagian C: Aras Tinggi / KBAT (TP 5 – TP 6)</h3>' +
+      '<ol style="font-size:12px;">' +
+        '<li>Pada pendapat kamu, mengapakah penguasaan kemahiran <b>' + escHtml(rph.topik) + '</b> ini penting? Berikan alasan kamu.<br/>Jawapan: _______________________________________________________</li>' +
+        '<li>Cipta satu contoh situasi baharu yang mengaplikasikan pengetahuan daripada pelajaran hari ini.<br/>Jawapan: _______________________________________________________</li>' +
+      '</ol>';
+  }
+
+  // ==================== 11. SANDARAN PENUH (BACKUP & RESTORE) ====================
+  async function sandaranPenuh() {
+    var payload = {
+      versi: "RPH-Pro-PWA-v4",
+      tarikhSandaran: new Date().toISOString(),
+      rptFiles: senaraiRpt,
+      jadualWaktu: jadualWaktu,
+      senaraiRph: senaraiRph,
+      tetapan: {
+        mode: dapatkanModEnjin(),
+        model: localStorage.getItem(LS_KEYS.MODEL) || DEFAULT_MODEL,
+        guru: $("namaGuru").value.trim(),
+        sekolah: $("namaSekolah").value.trim()
+      }
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "sandaran_penuh_rph_" + formatTarikhISO(new Date()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("💾 Fail sandaran penuh (.json) berjaya dimuat turun!", "ok");
+  }
+
+  async function pulihkanSandaran(file) {
+    try {
+      var data = JSON.parse(await file.text());
+      if (!data || (!data.rptFiles && !data.jadualWaktu && !data.senaraiRph)) {
+        throw new Error("Format fail sandaran tidak sah.");
+      }
+      if (Array.isArray(data.rptFiles)) {
+        await dbClearRpt();
+        for (var i = 0; i < data.rptFiles.length; i++) {
+          await dbPutRpt(data.rptFiles[i]);
+        }
+        senaraiRpt = await dbGetAllRpt();
+      }
+      if (data.jadualWaktu) {
+        HARI_LIST.forEach(function(h) { jadualWaktu[h] = Array.isArray(data.jadualWaktu[h]) ? data.jadualWaktu[h] : []; });
+        simpanJadual();
+      }
+      if (Array.isArray(data.senaraiRph)) {
+        senaraiRph = data.senaraiRph;
+        simpanSenaraiRph();
+      }
+      if (data.tetapan) {
+        if (data.tetapan.mode) localStorage.setItem(LS_KEYS.MODE, data.tetapan.mode);
+        if (data.tetapan.guru != null) { localStorage.setItem(LS_KEYS.GURU, data.tetapan.guru); $("namaGuru").value = data.tetapan.guru; }
+        if (data.tetapan.sekolah != null) { localStorage.setItem(LS_KEYS.SEKOLAH, data.tetapan.sekolah); $("namaSekolah").value = data.tetapan.sekolah; }
+      }
+      kemaskiniUIMode();
+      renderPustakaRpt();
+      renderJadualHarian();
+      renderSenaraiRph();
+      showToast("♻️ Semua data (RPT, Indeks, Jadual Waktu & RPH) berjaya dipulihkan!", "ok");
+    } catch (err) {
+      showToast("❌ Gagal memulihkan sandaran: " + err.message, "error");
+    }
+  }
+
+  // ==================== 12. PWA (SERVICE WORKER, INSTALL, SHARE, ONLINE/OFFLINE) ====================
+  function kemaskiniStatusRangkaian() {
+    var b = $("networkBadge");
+    if (navigator.onLine) {
+      b.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      b.textContent = "🟢 Online";
+    } else {
+      b.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+      b.textContent = "🟠 Mod Offline";
+    }
+  }
+
+  function daftarServiceWorker() {
+    try {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+        navigator.serviceWorker.register("./sw.js").then(function(reg) {
+          reg.addEventListener("updatefound", function() {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", function() {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                $("pwaUpdateBanner").classList.remove("hidden");
+              }
+            });
+          });
+        }).catch(function() {});
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    $("btnInstallPwa").classList.remove("hidden");
+  });
+
+  window.addEventListener("online", kemaskiniStatusRangkaian);
+  window.addEventListener("offline", kemaskiniStatusRangkaian);
+
+  // ==================== 13. PENGIKATAN ACARA & INISIALISASI ====================
+  function ikatAcara() {
+    // Mod & API
+    $("modeOfflineBtn").addEventListener("click", function() {
+      localStorage.setItem(LS_KEYS.MODE, "offline");
+      kemaskiniUIMode();
+    });
+    $("modeAiBtn").addEventListener("click", function() {
+      localStorage.setItem(LS_KEYS.MODE, "ai");
+      kemaskiniUIMode();
+    });
+    $("apiKey").addEventListener("input", function() {
+      localStorage.setItem(LS_KEYS.API_KEY, $("apiKey").value.trim());
+    });
+    $("toggleKeyBtn").addEventListener("click", function() {
+      var inp = $("apiKey");
+      var isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      $("toggleKeyBtn").textContent = isPwd ? "Sembunyi" : "Tunjuk";
+    });
+    $("clearKeyBtn").addEventListener("click", function() {
+      $("apiKey").value = "";
+      localStorage.removeItem(LS_KEYS.API_KEY);
+      showToast("API Key telah dipadam.", "ok");
+    });
+    $("geminiModel").addEventListener("change", function() {
+      var v = $("geminiModel").value;
+      localStorage.setItem(LS_KEYS.MODEL, v);
+      $("customModelInput").classList.toggle("hidden", v !== "custom");
+    });
+    $("customModelInput").addEventListener("input", function() {
+      localStorage.setItem(LS_KEYS.CUSTOM_MODEL, $("customModelInput").value.trim());
+    });
+    $("namaGuru").addEventListener("input", function() { localStorage.setItem(LS_KEYS.GURU, $("namaGuru").value); });
+    $("namaSekolah").addEventListener("input", function() { localStorage.setItem(LS_KEYS.SEKOLAH, $("namaSekolah").value); });
+
+    // PWA Install & Share
+    $("btnInstallPwa").addEventListener("click", async function() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        $("btnInstallPwa").classList.add("hidden");
+      } else {
+        showToast("Untuk iOS Safari: tekan ikon Share (↑) → Add to Home Screen.", "warn");
+      }
+    });
+    $("btnShareApp").addEventListener("click", async function() {
+      var shareUrl = location.href;
+      if (navigator.share && location.protocol.startsWith("http")) {
+        try { await navigator.share({ title: "RPH-Pro — Penjana RPH Automatik", text: "Portal Penjana RPH KSSR & KP2027 (Online & Offline)", url: shareUrl }); return; } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("🔗 Pautan portal disalin! Anda boleh tampal di WhatsApp/Telegram rakan guru.", "ok");
+      } catch (e) {
+        showToast("Kongsi pautan portal: " + shareUrl, "ok");
+      }
+    });
+
+    // Backup & Restore
+    $("btnFullBackup").addEventListener("click", sandaranPenuh);
+    $("btnFullRestore").addEventListener("click", function() { $("inputFullRestore").click(); });
+    $("inputFullRestore").addEventListener("change", function(e) {
+      if (e.target.files[0]) pulihkanSandaran(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    // Pustaka RPT
+    $("rptFileInput").addEventListener("change", function(e) {
+      if (e.target.files.length) muatNaikFailRpt(e.target.files, null);
+      e.target.value = "";
+    });
+    $("rptReplaceInput").addEventListener("change", function(e) {
+      var rid = $("rptReplaceInput").getAttribute("data-replace-id");
+      if (e.target.files.length && rid) muatNaikFailRpt([e.target.files[0]], rid);
+      e.target.value = "";
+    });
+
+    // Modal Indeks RPT
+    $("closeRptIndexModal").addEventListener("click", function() { $("rptIndexModal").classList.add("hidden"); });
+    $("btnCloseIdxFooter").addEventListener("click", function() { $("rptIndexModal").classList.add("hidden"); });
+    $("idxPrevWeek").addEventListener("click", function() { if (activeIdxWeek > 1) { activeIdxWeek--; muatPaparanMingguIndeks(); } });
+    $("idxNextWeek").addEventListener("click", function() { if (activeIdxWeek < 45) { activeIdxWeek++; muatPaparanMingguIndeks(); } });
+    $("idxWeekInput").addEventListener("change", function() { activeIdxWeek = Math.max(1, Math.min(45, parseInt($("idxWeekInput").value, 10) || 1)); muatPaparanMingguIndeks(); });
+    $("idxJumpWeek").addEventListener("change", function() { if ($("idxJumpWeek").value) { activeIdxWeek = parseInt($("idxJumpWeek").value, 10); muatPaparanMingguIndeks(); } });
+    $("btnSaveIdxWeek").addEventListener("click", simpanIndeksMingguSemasa);
+    $("btnClearIdxWeek").addEventListener("click", async function() {
+      var rpt = senaraiRpt.find(function(r) { return r.id === activeIdxRptId; });
+      if (!rpt) return;
+      if (rpt.indeksMinggu) delete rpt.indeksMinggu[activeIdxWeek];
+      if (rpt.tarikhMinggu) delete rpt.tarikhMinggu[activeIdxWeek];
+      await dbPutRpt(rpt);
+      senaraiRpt = await dbGetAllRpt();
+      renderPustakaRpt();
+      muatPaparanMingguIndeks();
+    });
+    $("btnExtractWeekOffline").addEventListener("click", async function() {
+      var rpt = senaraiRpt.find(function(r) { return r.id === activeIdxRptId; });
+      if (!rpt) return;
+      var res = ekstrakLajurOffline(rpt.teksPenuh, activeIdxWeek);
+      if (!res) { showToast("Minggu " + activeIdxWeek + " tidak ditemui dalam teks RPT.", "warn"); return; }
+      if (!rpt.indeksMinggu) rpt.indeksMinggu = {};
+      if (!rpt.tarikhMinggu) rpt.tarikhMinggu = {};
+      rpt.indeksMinggu[activeIdxWeek] = res.rows;
+      if (res.tarikh) rpt.tarikhMinggu[activeIdxWeek] = res.tarikh;
+      await dbPutRpt(rpt);
+      senaraiRpt = await dbGetAllRpt();
+      renderPustakaRpt();
+      muatPaparanMingguIndeks();
+      showToast("🔍 Ekstrak Offline Minggu " + activeIdxWeek + " selesai!", "ok");
+    });
+    $("btnAutoIndexAllOffline").addEventListener("click", async function() {
+      var rpt = senaraiRpt.find(function(r) { return r.id === activeIdxRptId; });
+      if (!rpt) return;
+      if (!rpt.indeksMinggu) rpt.indeksMinggu = {};
+      if (!rpt.tarikhMinggu) rpt.tarikhMinggu = {};
+      var cnt = 0;
+      for (var w = 1; w <= 43; w++) {
+        var res = ekstrakLajurOffline(rpt.teksPenuh, w);
+        if (res) {
+          rpt.indeksMinggu[w] = res.rows;
+          if (res.tarikh) rpt.tarikhMinggu[w] = res.tarikh;
+          cnt++;
+        }
+      }
+      await dbPutRpt(rpt);
+      senaraiRpt = await dbGetAllRpt();
+      renderPustakaRpt();
+      muatPaparanMingguIndeks();
+      showToast("📦 Auto-Indeks Offline selesai (" + cnt + " minggu dikesan).", "ok");
+    });
+    $("btnExtractWeekAI").addEventListener("click", async function() {
+      try {
+        $("idxStatusBanner").textContent = "⚡ Sedang mengekstrak Minggu " + activeIdxWeek + " menggunakan AI...";
+        await indeksMingguDenganAI([activeIdxWeek]);
+        muatPaparanMingguIndeks();
+        showToast("⚡ Indeks Minggu " + activeIdxWeek + " (AI) selesai!", "ok");
+      } catch (err) {
+        showToast("❌ " + err.message, "error");
+      }
+    });
+    $("btnAutoIndexYearAI").addEventListener("click", jalankanIndeksSepanjangTahunAI);
+    $("btnStopYearAI").addEventListener("click", function() { stopYearAiFlag = true; });
+
+    // Modal Jadual Waktu
+    $("btnOpenTimetableModal").addEventListener("click", function() {
+      $("timetableModal").classList.remove("hidden");
+      renderModalJadual();
+    });
+    $("closeTimetableModal").addEventListener("click", function() { $("timetableModal").classList.add("hidden"); });
+    $("btnCloseTtFooter").addEventListener("click", function() { $("timetableModal").classList.add("hidden"); });
+    $("btnAddSlotManual").addEventListener("click", function() {
+      jadualWaktu[activeTtDay].push({ masa: "08:00 - 09:00", subjek: "Bahasa Melayu", kelas: "Tahun 2", kurikulum: "KSSR", bahasa: "MS", murid: 20, rptId: "" });
+      simpanJadual();
+      renderModalJadual();
+      renderJadualHarian();
+    });
+    $("btnClearTimetableAll").addEventListener("click", function() {
+      if (!confirm("Kosongkan keseluruhan jadual waktu Isnin hingga Jumaat?")) return;
+      HARI_LIST.forEach(function(h) { jadualWaktu[h] = []; });
+      simpanJadual();
+      renderModalJadual();
+      renderJadualHarian();
+    });
+    $("btnExportTimetableJson").addEventListener("click", function() {
+      var blob = new Blob([JSON.stringify(jadualWaktu, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "jadual_waktu_rph.json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+    $("btnImportTimetableJson").addEventListener("click", function() { $("inputImportTimetableJson").click(); });
+    $("inputImportTimetableJson").addEventListener("change", async function(e) {
+      if (!e.target.files[0]) return;
+      try {
+        var j = JSON.parse(await e.target.files[0].text());
+        HARI_LIST.forEach(function(h) { jadualWaktu[h] = Array.isArray(j[h]) ? j[h] : []; });
+        simpanJadual();
+        renderModalJadual();
+        renderJadualHarian();
+        showToast("📥 Jadual waktu berjaya diimport!", "ok");
+      } catch (err) {
+        showToast("❌ Fail JSON jadual tidak sah.", "error");
+      }
+      e.target.value = "";
+    });
+
+    // Modal Imbas Jadual Waktu
+    $("btnOpenImportTimetable").addEventListener("click", function() {
+      $("scanReviewSection").classList.add("hidden");
+      $("btnConfirmScanSave").classList.add("hidden");
+      $("scanStatusMsg").textContent = "";
+      $("scanTimetableModal").classList.remove("hidden");
+    });
+    $("closeScanModal").addEventListener("click", function() { $("scanTimetableModal").classList.add("hidden"); });
+    $("btnCancelScan").addEventListener("click", function() { $("scanTimetableModal").classList.add("hidden"); });
+    $("btnRunScanAI").addEventListener("click", imbasJadualAI);
+    $("btnRunScanOffline").addEventListener("click", imbasJadualOffline);
+    $("btnAutoMergeScan").addEventListener("click", autoGabungSlotBerturutan);
+    $("btnConfirmScanSave").addEventListener("click", function() {
+      HARI_LIST.forEach(function(h) { jadualWaktu[h] = []; });
+      scanDraftSlots.forEach(function(s) {
+        if (jadualWaktu[s.hari]) {
+          jadualWaktu[s.hari].push({
+            masa: s.masa, subjek: s.subjek, kelas: s.kelas,
+            kurikulum: s.kurikulum || "KSSR", bahasa: s.bahasa || "MS", murid: 20, rptId: ""
+          });
+        }
+      });
+      simpanJadual();
+      $("scanTimetableModal").classList.add("hidden");
+      renderModalJadual();
+      renderJadualHarian();
+      showToast("✅ Jadual waktu baharu (" + scanDraftSlots.length + " slot) telah disahkan & disimpan!", "ok");
+    });
+
+    // Penjanaan RPH
+    $("tarikhPdp").addEventListener("change", renderJadualHarian);
+    $("btnGenerateToday").addEventListener("click", async function() {
+      var iso = $("tarikhPdp").value;
+      var hari = dapatkanHariDariISO(iso);
+      var minggu = parseInt($("mingguSelect").value, 10) || 1;
+      try {
+        var n = await janaRphUntukHari(hari, iso, minggu, true);
+        $("genProgressText").textContent = "";
+        renderSenaraiRph();
+        showToast(n > 0 ? ("⚡ " + n + " RPH untuk " + hari + " berjaya dijana!") : "Tiada slot dipilih untuk dijana.", n > 0 ? "ok" : "warn");
+      } catch (err) {
+        $("genProgressText").textContent = "";
+        showToast("❌ " + err.message, "error");
+      }
+    });
+    $("btnGenerateWeek").addEventListener("click", async function() {
+      var baseDate = new Date(($("tarikhPdp").value || formatTarikhISO(new Date())) + "T00:00:00");
+      var dayNum = baseDate.getDay();
+      var diffToMon = (dayNum === 0 ? -6 : 1 - dayNum);
+      var mon = new Date(baseDate);
+      mon.setDate(baseDate.getDate() + diffToMon);
+      var minggu = parseInt($("mingguSelect").value, 10) || 1;
+      var total = 0;
+      try {
+        for (var i = 0; i < 5; i++) {
+          var d = new Date(mon);
+          d.setDate(mon.getDate() + i);
+          total += await janaRphUntukHari(HARI_LIST[i], formatTarikhISO(d), minggu, false);
+        }
+        $("genProgressText").textContent = "";
+        renderSenaraiRph();
+        showToast("🗓️ Selesai! " + total + " RPH untuk Minggu " + minggu + " (Isnin–Jumaat) berjaya dijana.", "ok");
+      } catch (err) {
+        $("genProgressText").textContent = "";
+        showToast("❌ " + err.message, "error");
+      }
+    });
+
+    // Output RPH
+    $("filterMingguSelect").addEventListener("change", renderSenaraiRph);
+    $("btnExportWord").addEventListener("click", eksportWordRph);
+    $("btnPrintRph").addEventListener("click", function() { window.print(); });
+    $("btnClearAllRph").addEventListener("click", function() {
+      if (!confirm("Padam semua RPH yang telah dijana?")) return;
+      senaraiRph = [];
+      simpanSenaraiRph();
+      renderSenaraiRph();
+    });
+
+    // Sunting RPH Modal
+    $("closeEditRphModal").addEventListener("click", function() { $("editRphModal").classList.add("hidden"); });
+    $("btnCancelEditRph").addEventListener("click", function() { $("editRphModal").classList.add("hidden"); });
+    $("btnSaveEditRph").addEventListener("click", function() {
+      var id = $("editRphId").value;
+      var r = senaraiRph.find(function(x) { return x.id === id; });
+      if (!r) return;
+      r.tema = $("editTema").value.trim();
+      r.topik = $("editTopik").value.trim();
+      r.sk = $("editSk").value.trim();
+      r.sp = $("editSp").value.trim();
+      r.objektif = $("editObjektif").value.split("\n").map(function(s) { return s.trim(); }).filter(Boolean);
+      r.kriteria = $("editKriteria").value.split("\n").map(function(s) { return s.trim(); }).filter(Boolean);
+      r.aktiviti = $("editAktiviti").value.split("\n").map(function(s) { return s.trim(); }).filter(Boolean);
+      r.bbm = $("editBbm").value.trim();
+      r.emk = $("editEmk").value.trim();
+      simpanSenaraiRph();
+      $("editRphModal").classList.add("hidden");
+      renderSenaraiRph();
+      showToast("💾 Perubahan RPH disimpan.", "ok");
+    });
+
+    // Worksheet Modal
+    $("closeWorksheetModal").addEventListener("click", function() { $("worksheetModal").classList.add("hidden"); });
+    $("btnCloseWorksheetFooter").addEventListener("click", function() { $("worksheetModal").classList.add("hidden"); });
+    $("btnExportWorksheetWord").addEventListener("click", function() {
+      var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head><meta charset="utf-8"><title>' + escHtml(activeWorksheetTitle) + '</title></' + 'head><body style="font-family:Calibri,Arial,sans-serif;">' +
+        $("worksheetContent").innerHTML + '</' + 'body></' + 'html>';
+      var blob = new Blob(["\ufeff", html], { type: "application/msword" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = activeWorksheetTitle + ".doc";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  async function mula() {
+    // Isi pilihan Minggu 1 - 45
+    var ms = $("mingguSelect");
+    var opts = "";
+    for (var w = 1; w <= 45; w++) opts += '<option value="' + w + '">Minggu ' + w + '</option>';
+    ms.innerHTML = opts;
+
+    $("tarikhPdp").value = formatTarikhISO(new Date());
+    kemaskiniStatusRangkaian();
+    daftarServiceWorker();
+    muatDataSetempat();
+    ikatAcara();
+
+    try {
+      await initDB();
+      senaraiRpt = await dbGetAllRpt();
+    } catch (e) {
+      showToast("⚠️ IndexedDB tidak tersedia dalam mod pelayar ini.", "warn");
+    }
+    renderPustakaRpt();
+    renderJadualHarian();
+    renderSenaraiRph();
+  }
+
+  document.addEventListener("DOMContentLoaded", mula);
+})();
+</script>
+</body>
+</html>
