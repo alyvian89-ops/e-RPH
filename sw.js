@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rph-pro-pwa-v1';
+const CACHE_NAME = 'rph-pro-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first + simpan automatik untuk aset & pustaka CDN (Tailwind, PDF.js, JSZip, Mammoth)
+  // Cache-first + simpan automatik untuk aset & pustaka CDN (Tailwind, JSZip, PDF.js, Google Fonts)
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
